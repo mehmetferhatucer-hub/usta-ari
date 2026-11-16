@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dükkan Yönetimi | Usta Arı</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-bg: #111827; 
+            --brand-yellow: #F59E0B; 
+            --bg-light: #F3F4F6; 
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --success: #10B981;
+            --success-bg: #D1FAE5;
+            --info: #3B82F6;
+            --info-bg: #DBEAFE;
+            --danger: #EF4444;
+            --danger-bg: #FEE2E2;
+            --warning: #F59E0B;
+            --warning-bg: #FEF3C7;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; transition: all 0.3s ease; }
+        body { background-color: var(--bg-light); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        .sidebar {
+            width: 280px;
+            background-color: var(--dark-bg);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1000;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+            height: 100vh;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            background: rgba(245, 158, 11, 0.1); color: var(--brand-yellow); border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 15px; border-radius: 12px; font-size: 1.2rem; font-weight: 800; text-align: center;
+            letter-spacing: 1px; margin-bottom: 20px; text-transform: uppercase;
+        }
+
+        .nav-link {
+            background: transparent; color: #9CA3AF; border: none; padding: 14px 15px;
+            border-radius: 12px; font-weight: 600; font-size: 0.95rem; text-align: left;
+            cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%;
+        }
+
+        .nav-link:hover { background: rgba(255,255,255,0.05); color: white; transform: translateX(5px); }
+        .nav-link.active { background: var(--brand-yellow); color: var(--dark-bg); font-weight: 700; transform: translateX(5px); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2); }
+
+        .sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+        .btn-settings { background: #1F2937; color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+        .btn-settings:hover { background: rgba(255,255,255,0.1); }
+        .logout-btn { color: #6B7280; text-align: center; text-decoration: none; font-size: 0.9rem; padding: 10px; }
+        .logout-btn:hover { color: var(--danger); }
+
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .section { display: none; animation: fadeIn 0.4s ease forwards; }
+        .section.active { display: block; }
+
+        .page-header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .page-header h1 { font-size: 2rem; font-weight: 800; color: var(--dark-bg); }
+        .page-header p { color: var(--text-muted); font-size: 0.95rem; margin-top: 5px; }
+
+        .appointment-card {
+            background: var(--card-bg); padding: 25px; border-radius: 16px; border-left: 5px solid var(--brand-yellow);
+            margin-bottom: 20px; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: flex-start;
+            flex-wrap: wrap; gap: 20px;
+        }
+        .appointment-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .apt-info { flex: 1; min-width: 280px; }
+        .apt-info h3 { font-size: 1.2rem; color: var(--dark-bg); margin-bottom: 8px; font-weight: 700; }
+        .apt-info p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 5px; }
+        .apt-note { background: var(--bg-light); padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 0.9rem; border: 1px solid #E5E7EB; }
+        
+        .status-badge { padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; display: inline-block; margin-bottom: 15px;}
+        .status-pending { background: var(--warning-bg); color: #D97706; }
+        .status-approved { background: var(--info-bg); color: #1D4ED8; }
+        .status-completed { background: var(--success-bg); color: #047857; }
+        .status-rejected { background: var(--danger-bg); color: #B91C1C; }
+
+        .apt-actions { text-align: right; display: flex; flex-direction: column; gap: 8px; min-width: 160px;}
+        .btn-action { padding: 10px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; font-size: 0.9rem; text-align: center; }
+        .btn-action.approve { background: var(--dark-bg); color: var(--brand-yellow); }
+        .btn-action.approve:hover { background: #1F2937; }
+        .btn-action.reject { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+        .btn-action.reject:hover { background: var(--danger-bg); }
+        .btn-action.complete { background: var(--success); color: white; }
+        .btn-action.complete:hover { background: #059669; }
+
+        .upload-area {
+            border: 2px dashed #D1D5DB; border-radius: 16px; padding: 40px; text-align: center;
+            background: #F9FAFB; cursor: pointer; margin-bottom: 30px; transition: 0.3s;
+        }
+        .upload-area:hover { border-color: var(--brand-yellow); background: #FFFBEB; }
+        .upload-area h3 { color: var(--text-main); margin-bottom: 10px; font-weight: 600; }
+        .upload-area p { color: var(--text-muted); font-size: 0.9rem; }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        .gallery-item { position: relative; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm); aspect-ratio: 4/3; background: #E5E7EB; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-tag { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(17, 24, 39, 0.85); color: var(--brand-yellow); padding: 10px; font-size: 0.85rem; font-weight: 700; text-align: center; backdrop-filter: blur(4px); }
+        .delete-photo { position: absolute; top: 10px; right: 10px; background: rgba(239, 68, 68, 0.9); color: white; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: bold; z-index: 2;}
+        .delete-photo:hover { transform: scale(1.1); }
+
+        .review-card {
+            background: var(--card-bg); padding: 25px; border-radius: 16px; margin-bottom: 20px;
+            box-shadow: var(--shadow-sm); border: 1px solid #E5E7EB;
+        }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .reviewer-name { font-weight: 700; font-size: 1.1rem; color: var(--dark-bg); }
+        .review-stars { color: var(--brand-yellow); font-size: 1.1rem; letter-spacing: 2px; }
+        .review-text { color: var(--text-main); line-height: 1.6; margin-bottom: 20px; font-size: 0.95rem; }
+        
+        .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-approve-review { background: var(--success); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn-approve-review:hover { background: #059669; }
+        .btn-reject-review { background: white; color: var(--danger); border: 1px solid var(--danger); padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn-reject-review:hover { background: var(--danger-bg); }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 1300; display: flex; flex-direction: column; gap: 10px; max-width: 340px; }
+        .toast {
+            background: var(--dark-bg); color: #FFFFFF; padding: 14px 16px; border-radius: 10px; box-shadow: var(--shadow-lg);
+            font-size: 0.86rem; display: flex; align-items: flex-start; gap: 10px; border-left: 4px solid var(--brand-yellow);
+            animation: toastIn 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.info { border-left-color: var(--info); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow-y: auto; height: auto; }
+            .sidebar { width: 100%; height: auto; padding: 20px; }
+            .main-content { padding: 20px; }
+            .appointment-card { flex-direction: column; align-items: stretch; }
+            .apt-actions { text-align: left; min-width: 100%; }
+        }
+
+        :root{--dark-bg:#000;--brand-yellow:#ffd60a;--bg-light:#000;--card-bg:#0b0b0c;--text-main:#f5f5f7;--text-muted:#9a9aa1;--success:#32d74b;--success-bg:rgba(50,215,75,.14);--info:#0a84ff;--info-bg:rgba(10,132,255,.15);--danger:#ff453a;--danger-bg:rgba(255,69,58,.14);--warning:#ffd60a;--warning-bg:rgba(255,214,10,.14);--shadow-sm:0 12px 40px rgba(0,0,0,.24);--shadow-lg:0 18px 50px rgba(0,0,0,.4)}
+        *{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",system-ui,sans-serif;transition:background-color .18s,border-color .18s,color .18s,transform .18s,box-shadow .18s}
+        body{background:var(--bg-light);color:var(--text-main)}
+        .sidebar{background:#0b0b0c;border-right:1px solid rgba(255,255,255,.12);box-shadow:none;padding:24px 18px}
+        .brand{background:rgba(255,214,10,.1);color:var(--brand-yellow);border:1px solid rgba(255,214,10,.25);border-radius:16px;letter-spacing:.02em}
+        .nav-link{color:#b5b5bc;border:1px solid transparent;border-radius:12px}
+        .nav-link:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(2px)}
+        .nav-link.active{background:var(--brand-yellow);color:#000;transform:none;box-shadow:none}
+        .main-content{background:radial-gradient(900px 400px at 70% -15%,rgba(255,214,10,.08),transparent 70%),#000;padding:40px clamp(20px,5vw,72px)}
+        .page-header h1{color:#f5f5f7;letter-spacing:-.04em}
+        .appointment-card,.review-card,.upload-area{background:#0b0b0c;color:#f5f5f7;border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:none}
+        .appointment-card{border-left:1px solid rgba(255,214,10,.45)}
+        .appointment-card:hover,.review-card:hover{transform:translateY(-2px);border-color:rgba(255,214,10,.35);box-shadow:0 14px 38px rgba(0,0,0,.3)}
+        .apt-info h3,.reviewer-name,.upload-area h3{color:#f5f5f7}
+        .apt-note{background:#161618;color:#d2d2d7;border:1px solid rgba(255,255,255,.1);border-radius:12px}
+        .btn-settings{background:#161618;border:1px solid rgba(255,255,255,.14);border-radius:12px}
+        .btn-action,.btn-approve-review,.btn-reject-review{border-radius:999px}
+        .btn-action.approve{background:var(--brand-yellow);color:#000}
+        .btn-action.reject,.btn-reject-review{background:transparent;color:var(--danger);border-color:rgba(255,69,58,.5)}
+        .btn-action.complete,.btn-approve-review{background:var(--brand-yellow);color:#000}
+        .upload-area{border:1px dashed rgba(255,255,255,.25);background:#0b0b0c}
+        .upload-area:hover{border-color:var(--brand-yellow);background:#111}
+        .gallery-item{border-radius:16px;background:#161618;box-shadow:none}
+        .photo-tag{background:rgba(0,0,0,.78);color:var(--brand-yellow)}
+        .toast{background:#161618;border-radius:14px;border:1px solid rgba(255,255,255,.12);border-left:3px solid var(--brand-yellow)}
+        .status-pending{background:var(--warning-bg);color:var(--brand-yellow)}.status-approved{background:var(--info-bg);color:#6cb4ff}.status-completed{background:var(--success-bg);color:#32d74b}.status-rejected{background:var(--danger-bg);color:#ff6961}
+        body{height:auto;min-height:100vh;overflow:auto;display:flex;flex-direction:column}
+        .sidebar{position:sticky;top:0;width:100%;height:auto;min-height:68px;flex-direction:row;align-items:center;gap:10px;padding:10px clamp(16px,4vw,56px);border-right:0;border-bottom:1px solid rgba(255,255,255,.12);backdrop-filter:blur(20px);background:rgba(11,11,12,.88)}
+        .brand{margin:0 14px 0 0;padding:9px 14px;white-space:nowrap}
+        .nav-link{width:auto;padding:10px 14px;white-space:nowrap}
+        .sidebar-bottom{margin:0 0 0 auto;padding:0;border:0;flex-direction:row;align-items:center;gap:8px;white-space:nowrap}
+        .btn-settings{padding:10px 14px}
+        .logout-btn{padding:10px 12px}
+        .main-content{width:min(1120px,100%);margin:0 auto;overflow:visible;flex:auto}
+        @media(max-width:768px){body{display:block}.sidebar{position:sticky;top:0;min-height:0;flex-wrap:wrap;gap:6px;padding:10px 12px}.brand{margin-right:auto}.nav-link{flex:1;justify-content:center;padding:9px 8px;font-size:.86rem}.sidebar-bottom{width:100%;margin:2px 0 0;justify-content:space-between}.main-content{padding:24px 18px}.appointment-card{flex-direction:column;align-items:stretch}.apt-actions{text-align:left;min-width:100%}}
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand" id="main-brand">🛠️ USTA ARI</div>
+        
+        <button class="nav-link active" data-tab="tab-randevu"><span>📅</span> İş Talepleri</button>
+        <button class="nav-link" data-tab="tab-portfolyo"><span>📸</span> Portfolyo</button>
+        <button class="nav-link" data-tab="tab-yorumlar"><span>⭐</span> Değerlendirmeler</button>
+        
+        <div class="sidebar-bottom">
+            <a href="dükkan ekleme.html" class="btn-settings">⚙️ Dükkan Ayarları</a>
+            <a href="hizmetler.html" class="logout-btn" id="logoutLink">Sistemden Çıkış</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="tab-randevu" class="section active">
+            <div class="page-header">
+                <div>
+                    <h1>İş Talepleri ve Yönetimi</h1>
+                    <p>Sistemin güvenliği için işler sırasıyla <b>Onaylandı</b> ve <b>Tamamlandı</b> aşamalarından geçmelidir.</p>
+                </div>
+            </div>
+            <div id="randevu-listesi">
+                <p style="color: #6B7280; font-weight: 500;">Bağlantı kuruluyor...</p>
+            </div>
+        </div>
+
+        <div id="tab-portfolyo" class="section">
+            <div class="page-header">
+                <div>
+                    <h1>İş Görselleri (Portfolyo)</h1>
+                    <p>Tamamladığınız işleri yükleyin ve etiketleyin.</p>
+                </div>
+            </div>
+            
+            <div class="upload-area" id="uploadArea" role="button" tabindex="0">
+                <h3>📸 Yeni Fotoğraf Yükle</h3>
+                    <p>JPG, PNG veya WebP · en fazla 5 MB</p>
+                <input type="file" id="fileInput" style="display: none;" accept="image/jpeg,image/png,image/webp">
+            </div>
+
+            <div class="gallery-grid" id="gallery-container">
+                <p>Portfolyo yükleniyor…</p>
+            </div>
+        </div>
+
+        <div id="tab-yorumlar" class="section">
+            <div class="page-header">
+                <div>
+                    <h1>Müşteri Değerlendirmeleri</h1>
+                    <p>Tamamlanmış işlerden gelen yorumları burada inceleyip yayımlayabilirsiniz.</p>
+                </div>
+            </div>
+
+            <div id="yorum-listesi"><p>Bekleyen değerlendirmeler yükleniyor…</p></div>
+        </div>
+
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        let aktifDukkanId = null;
+        const authHeaders = (extra = {}) => extra;
+        const escapeHtml = (value) => { const el = document.createElement('span'); el.textContent = value == null ? '' : String(value); return el.innerHTML; };
+        document.querySelectorAll('.nav-link[data-tab]').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.tab, button)));
+        document.getElementById('uploadArea').addEventListener('click', (event) => { if (event.target.id !== 'fileInput') dosyaSec(); });
+        document.getElementById('uploadArea').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); dosyaSec(); } });
+        document.getElementById('fileInput').addEventListener('change', (event) => fotografEklendi(event.currentTarget));
+        document.getElementById('logoutLink').addEventListener('click', (event) => { event.preventDefault(); cikisYap(); window.location.href = 'hizmetler.html'; });
+        document.getElementById('gallery-container').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-delete-photo]');
+            if (button) fotografSil(Number(button.dataset.deletePhoto));
+        });
+        document.getElementById('yorum-listesi').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-review-action]');
+            if (button) yorumIslem(Number(button.dataset.reviewId), button.dataset.reviewAction);
+        });
+        document.getElementById('randevu-listesi').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-randevu-id]');
+            if (button) isDurumuGuncelle(button.dataset.status, Number(button.dataset.randevuId));
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            let user;
+            try { user = JSON.parse(localStorage.getItem('aktifKullanici') || 'null'); } catch { user = null; }
+            if (!user || user.rol !== 'Dükkan Sahibi') { window.location.replace('giris.html?hedef=yonetim&rol=usta'); return; }
+            try {
+                const response = await fetch('/api/dukkanim', { headers: authHeaders() });
+                const shop = await response.json().catch(() => ({}));
+                if (response.status === 401) { cikisYap(); window.location.replace('giris.html?hedef=yonetim&rol=usta'); return; }
+                if (response.status === 404) { window.location.replace('dükkan ekleme.html'); return; }
+                if (!response.ok) throw new Error(shop.hata || 'Dükkan bilgileri alınamadı.');
+                aktifDukkanId = shop.id;
+                document.getElementById('main-brand').textContent = shop.dukkan_adi || 'USTA ARI';
+                await randevulariGetirFromServer();
+            } catch (error) {
+                document.getElementById('randevu-listesi').textContent = error.message || 'Sunucuya bağlanılamadı.';
+            }
+        });
+
+        function toast(mesaj, tur = 'success', sure = 3500) {
+            const kutu = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = `toast ${tur}`;
+            el.textContent = mesaj;
+            kutu.appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.remove(); }, sure);
+        }
+
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            if(btn) btn.classList.add('active');
+            
+            if(tabId === 'tab-randevu') {
+                randevulariGetirFromServer();
+            } else if (tabId === 'tab-portfolyo') portfolyoGetir();
+            else if (tabId === 'tab-yorumlar') yorumlariGetir();
+        }
+
+        async function randevulariGetirFromServer() {
+            const listeAlani = document.getElementById('randevu-listesi');
+            if (!aktifDukkanId) {
+                listeAlani.textContent = 'Dükkan bilgisi bulunamadı. Lütfen yeniden giriş yapın.';
+                return;
+            }
+            try {
+                const response = await fetch(`/api/randevular/${encodeURIComponent(aktifDukkanId)}`, { headers: authHeaders() });
+                const randevular = await response.json().catch(() => []);
+                if (response.status === 401) { cikisYap(); window.location.replace('giris.html?hedef=yonetim&rol=usta'); return; }
+                if (!response.ok) throw new Error(randevular.hata || 'İş talepleri yüklenemedi.');
+                renderRandevular(randevular, listeAlani);
+            } catch (error) {
+                listeAlani.textContent = error.message || 'Bağlantı sağlanamadı.';
+            }
+        }
+
+        function renderRandevular(randevular, listeAlani) {
+            listeAlani.innerHTML = ""; 
+            if (!randevular || randevular.length === 0) {
+                listeAlani.innerHTML = "<div style='background: white; padding: 30px; border-radius: 12px; text-align:center; color: var(--text-muted);'>Şu an bekleyen yeni bir iş talebiniz bulunmamaktadır.</div>";
+                return;
+            }
+
+            randevular.forEach(r => {
+                const parsedDate = new Date(r.hizmet_tarihi);
+                const tarih = Number.isNaN(parsedDate.getTime()) ? 'Tarih belirtilmedi' : parsedDate.toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute:'2-digit' });
+                const id = Number(r.id);
+                if (!Number.isSafeInteger(id) || id < 1) return;
+                
+                let badgeClass = "status-pending";
+                let badgeText = "⏳ Beklemede";
+                let actionButtons = `
+                    <button class="btn-action approve" data-status="Onaylandı" data-randevu-id="${id}">İşi Onayla</button>
+                    <button class="btn-action reject" data-status="Reddedildi" data-randevu-id="${id}">Reddet</button>
+                `;
+
+                if (r.durum === "Onaylandı") {
+                    badgeClass = "status-approved";
+                    badgeText = "✅ Onaylandı";
+                    actionButtons = `<button class="btn-action complete" data-status="Tamamlandı" data-randevu-id="${id}">İşi Tamamla</button>`;
+                } else if (r.durum === "Tamamlandı") {
+                    badgeClass = "status-completed";
+                    badgeText = "🎉 Tamamlandı";
+                    actionButtons = `<span style="color:var(--text-muted); font-size:0.85rem;">İşlem bitti. Değerlendirme özelliği henüz kullanılamıyor.</span>`;
+                } else if (r.durum === "Reddedildi") {
+                    badgeClass = "status-rejected";
+                    badgeText = "✖ Reddedildi";
+                    actionButtons = `<span style="color:var(--text-muted); font-size:0.85rem;">Bu talep kapatıldı.</span>`;
+                }
+
+                listeAlani.innerHTML += `
+                    <div class="appointment-card" id="apt-${id}">
+                        <div class="apt-info">
+                            <h3>👤 ${escapeHtml(r.ad_soyad || 'Müşteri')}</h3>
+                            <p><strong>📞 İletişim:</strong> ${escapeHtml(r.telefon || 'Belirtilmedi')}</p>
+                            <p><strong>⏱️ Talep Zamanı:</strong> ${tarih}</p>
+                            <div class="apt-note"><strong>📝 Arıza Notu:</strong> ${escapeHtml(r.musteri_notu)}</div>
+                        </div>
+                        <div class="apt-actions">
+                            <span class="status-badge ${badgeClass}" id="badge-${id}">${badgeText}</span>
+                            <div id="actions-${id}" style="display:flex; flex-direction:column; gap:8px;">
+                                ${actionButtons}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+     async function isDurumuGuncelle(yeniDurum, randevuId) {
+        let ustaNotu = "";
+        
+        // Eğer iş reddediliyorsa ustaya sebebini sor
+        if(yeniDurum === 'Reddedildi') {
+            ustaNotu = prompt("Müşteriye ret sebebini veya mesajınızı yazın (Örn: Şu an doluyum, 2 saat sonra müsaitim):");
+            if(ustaNotu === null) return; // İptale basarsa işlemi durdur
+        }
+    
+        try {
+            const response = await fetch('/api/randevu-durumu', {
+                method: 'PUT',
+                headers: authHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ randevu_id: randevuId, durum: yeniDurum, usta_mesaji: ustaNotu })
+            });
+        
+            const data = await response.json().catch(() => ({}));
+            if (response.status === 401) { cikisYap(); window.location.replace('giris.html?hedef=yonetim&rol=usta'); return; }
+        
+            if (response.ok) {
+                alert(data.mesaj || "İş durumu güncellendi.");
+                randevulariGetirFromServer(); // Listeyi yenile
+            } else {
+                alert(data.hata || "Güncelleme başarısız.");
+            }
+        } catch (error) {
+            alert("Sunucuya bağlanılamadı.");
+        }
+    }
+        
+        function dosyaSec() {
+            document.getElementById('fileInput').click();
+        }
+
+        async function fotografEklendi(input) {
+            const file = input.files?.[0];
+            input.value = '';
+            if (!file) return;
+            const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+            if (!allowedImageTypes.has(file.type) || file.size > 5 * 1024 * 1024) {
+                toast('JPG, PNG veya WebP biçiminde 5 MB altı bir fotoğraf seçin.', 'error');
+                return;
+            }
+            const caption = prompt('Fotoğraf için kısa bir açıklama yazın (isteğe bağlı).') || '';
+            const area = document.getElementById('uploadArea');
+            area.setAttribute('aria-busy', 'true');
+            try {
+                const response = await fetch('/api/dukkan-portfolyo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': file.type, 'X-Image-Caption': encodeURIComponent(caption.trim().slice(0, 160)) },
+                    body: file
+                });
+                const result = await response.json().catch(() => ({}));
+                if (response.status === 401) { cikisYap(); window.location.replace('giris.html?hedef=yonetim&rol=usta'); return; }
+                if (!response.ok) throw new Error(result.hata || 'Fotoğraf yüklenemedi.');
+                toast('Fotoğraf portfolyonuza kaydedildi.');
+                await portfolyoGetir();
+            } catch (error) {
+                toast(error.message || 'Fotoğraf yüklenemedi.', 'error');
+            } finally {
+                area.removeAttribute('aria-busy');
+            }
+        }
+
+        async function portfolyoGetir() {
+            const gallery = document.getElementById('gallery-container');
+            try {
+                const response = await fetch('/api/dukkanim/portfolyo');
+                const items = await response.json().catch(() => []);
+                if (response.status === 401) { cikisYap(); window.location.replace('giris.html?hedef=yonetim&rol=usta'); return; }
+                if (!response.ok || !Array.isArray(items)) throw new Error(items.hata || 'Portfolyo alınamadı.');
+                gallery.replaceChildren();
+                if (!items.length) { gallery.textContent = 'Henüz portfolyo fotoğrafı eklenmemiş.'; return; }
+                for (const item of items) {
+                    const card = document.createElement('div'); card.className = 'gallery-item';
+                    const image = document.createElement('img'); image.src = item.url; image.alt = item.aciklama || 'Usta portfolyo fotoğrafı';
+                    const caption = document.createElement('div'); caption.className = 'photo-tag'; caption.textContent = item.aciklama || 'Portfolyo fotoğrafı';
+                    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-photo'; remove.dataset.deletePhoto = item.id; remove.setAttribute('aria-label', 'Fotoğrafı sil'); remove.textContent = '✕';
+                    card.append(image, caption, remove); gallery.append(card);
+                }
+            } catch (error) { gallery.textContent = error.message || 'Portfolyo yüklenemedi.'; }
+        }
+
+        async function fotografSil(id) {
+            if (!Number.isSafeInteger(id) || id < 1 || !confirm('Bu fotoğrafı kalıcı olarak silmek istiyor musunuz?')) return;
+            try {
+                const response = await fetch(`/api/dukkan-portfolyo/${id}`, { method: 'DELETE' });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.hata || 'Fotoğraf silinemedi.');
+                await portfolyoGetir();
+                toast('Fotoğraf silindi.');
+            } catch (error) { toast(error.message || 'Fotoğraf silinemedi.', 'error'); }
+        }
+
+        async function yorumlariGetir() {
+            const list = document.getElementById('yorum-listesi');
+            try {
+                const response = await fetch('/api/dukkanim/degerlendirmeler');
+                const reviews = await response.json().catch(() => []);
+                if (response.status === 401) { cikisYap(); window.location.replace('giris.html?hedef=yonetim&rol=usta'); return; }
+                if (!response.ok || !Array.isArray(reviews)) throw new Error(reviews.hata || 'Değerlendirmeler alınamadı.');
+                list.replaceChildren();
+                if (!reviews.length) { list.textContent = 'Onay bekleyen değerlendirme yok.'; return; }
+                for (const review of reviews) {
+                    const card = document.createElement('article'); card.className = 'review-card';
+                    const header = document.createElement('div'); header.className = 'review-header';
+                    const name = document.createElement('div'); name.className = 'reviewer-name'; name.textContent = `Müşteri ${review.ad_bas_harfi || ''}.`;
+                    const stars = document.createElement('div'); stars.className = 'review-stars'; stars.textContent = `${'★'.repeat(Number(review.puan))}${'☆'.repeat(5 - Number(review.puan))}`;
+                    const body = document.createElement('p'); body.className = 'review-text'; body.textContent = review.yorum;
+                    const actions = document.createElement('div'); actions.className = 'action-buttons';
+                    for (const [status, label, className] of [['Yayinda', '✓ Yayımla', 'btn-approve-review'], ['Reddedildi', '✕ Reddet', 'btn-reject-review']]) {
+                        const button = document.createElement('button'); button.type = 'button'; button.className = className; button.dataset.reviewId = review.id; button.dataset.reviewAction = status; button.textContent = label; actions.append(button);
+                    }
+                    header.append(name, stars); card.append(header, body, actions); list.append(card);
+                }
+            } catch (error) { list.textContent = error.message || 'Değerlendirmeler yüklenemedi.'; }
+        }
+
+        async function yorumIslem(id, status) {
+            try {
+                const response = await fetch(`/api/dukkanim/degerlendirmeler/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ durum: status }) });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.hata || 'Değerlendirme güncellenemedi.');
+                toast(result.mesaj || 'Değerlendirme güncellendi.');
+                await yorumlariGetir();
+            } catch (error) { toast(error.message || 'Değerlendirme güncellenemedi.', 'error'); }
+        }
+
+        function cikisYap() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('aktifKullanici');
+            localStorage.removeItem('aktif_dukkan');
+            fetch('/api/cikis', { method: 'POST', keepalive: true }).catch(() => {});
+        }
+    </script>
+</body>
+</html>
+

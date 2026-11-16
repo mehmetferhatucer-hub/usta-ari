@@ -1,0 +1,16 @@
+node_modules/
+uploads/portfolio/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Local snapshots contain pre-change project data
+backups/

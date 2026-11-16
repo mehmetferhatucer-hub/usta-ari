@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Üyeliğim ve Profil | Usta Arı</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-bg: #111827;
+            --brand-yellow: #F59E0B;
+            --bg-light: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-light); 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            padding: 40px 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: flex-start;
+        }
+
+        .home-btn { 
+            position: absolute; top: 30px; left: 30px; 
+            background: var(--card-bg); 
+            border: 1px solid var(--border-color);
+            padding: 12px 20px; border-radius: 12px; text-decoration: none; 
+            color: var(--text-main); font-weight: 600; display: flex; align-items: center; gap: 8px; z-index: 10;
+            box-shadow: var(--shadow-sm);
+        }
+        .home-btn:hover { background: var(--bg-light); color: var(--brand-yellow); transform: translateX(-5px); box-shadow: var(--shadow-lg); }
+
+        .container { 
+            width: 100%; max-width: 1100px; margin-top: 50px;
+            display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            border: 1px solid var(--border-color); 
+            padding: 40px; border-radius: 20px; 
+            box-shadow: var(--shadow-sm); 
+            position: relative; overflow: hidden;
+        }
+        .card:hover { box-shadow: var(--shadow-lg); }
+
+        .hidden { display: none !important; }
+
+        .avatar { 
+            width: 80px; height: 80px; background: rgba(245, 158, 11, 0.1); 
+            color: var(--brand-yellow); 
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; 
+            font-size: 28px; font-weight: 800; margin: 0 auto 20px; 
+        }
+        h2 { text-align: center; color: var(--text-main); margin-bottom: 30px; font-weight: 800; letter-spacing: -0.5px; }
+        
+        .info-group { margin-bottom: 20px; }
+        .info-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 5px; }
+        .info-value { font-size: 1rem; color: var(--text-main); font-weight: 600; display: block; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
+
+        input, select, textarea { 
+            width: 100%; padding: 14px 20px; margin-bottom: 15px; border-radius: 12px; 
+            border: 1px solid var(--border-color); outline: none; 
+            background: #F9FAFB; color: var(--text-main); font-size: 0.95rem; font-weight: 500;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--brand-yellow); background: var(--card-bg); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1); }
+
+        .btn { width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer; font-weight: 700; font-size: 0.95rem; margin-top: 10px; }
+        .btn-primary { background: var(--brand-yellow); color: var(--dark-bg); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.3); background: #D97706; color: white; }
+        
+        .btn-secondary { background: var(--bg-light); color: var(--dark-bg); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background: var(--border-color); transform: translateY(-2px); }
+
+        .appointment-card {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            padding: 20px; border-radius: 16px; margin-bottom: 15px; position: relative;
+            box-shadow: var(--shadow-sm); transition: 0.3s;
+        }
+        .appointment-card:hover { border-color: var(--brand-yellow); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .apt-title { font-size: 1.1rem; font-weight: 700; color: var(--dark-bg); margin-bottom: 5px; display:flex; justify-content:space-between; align-items: center;}
+        .apt-status { background: rgba(245, 158, 11, 0.1); color: var(--brand-yellow); padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .apt-detail { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 500; }
+        .apt-note { margin-top: 10px; padding: 12px; background: #F9FAFB; border-radius: 8px; font-size: 0.9rem; color: var(--text-main); border-left: 3px solid var(--brand-yellow); }
+
+        .support-wrapper { position: fixed; bottom: 30px; right: 30px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 15px; }
+        .support-menu { display: flex; flex-direction: column; gap: 10px; opacity: 0; visibility: hidden; transform: translateY(20px); transition: all 0.3s ease; }
+        .support-menu.open { opacity: 1; visibility: visible; transform: translateY(0); }
+        
+        .support-item { background: var(--card-bg); border: 1px solid var(--border-color); padding: 12px 20px; border-radius: 12px; color: var(--text-main); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-lg); }
+        .support-item:hover { background: var(--bg-light); transform: scale(1.05); }
+        .item-wp { color: #059669; }
+        .item-mail { color: #DC2626; }
+
+        .support-btn-main { width: 60px; height: 60px; border-radius: 50%; background: var(--dark-bg); color: var(--brand-yellow); font-size: 24px; display: flex; justify-content: center; align-items: center; border: none; cursor: pointer; box-shadow: var(--shadow-lg); font-weight: bold; }
+        .support-btn-main:hover { transform: scale(1.1) rotate(10deg); background: var(--brand-yellow); color: var(--dark-bg); }
+
+        @media (max-width: 900px) { 
+            .container { grid-template-columns: 1fr; margin-top: 20px; } 
+            .home-btn { position: relative; top: 0; left: 0; display: inline-flex; margin-bottom: 20px; } 
+            body { padding: 20px; display: block; } 
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+  <link rel="stylesheet" href="/brand.css">
+</head>
+<body>
+
+    <a href="hizmetler.html" class="home-btn">← Hizmet Vitrinine Dön</a>
+
+    <div class="container">
+        <div class="card">
+            <div id="viewMode">
+                <div class="avatar" id="avatarLetter">M</div>
+                <h2 id="displayName">Müşteri Profili</h2>
+                
+                <div class="info-group">
+                    <span class="info-label">E-posta Adresi</span>
+                    <span class="info-value" id="displayEmail">-</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">Telefon Numarası</span>
+                    <span class="info-value" id="displayPhone">-</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">Bulunduğu Bölge</span>
+                    <span class="info-value" id="displayLocation">-</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">Açık Adres</span>
+                    <span class="info-value" id="displayAddress" style="border:none;">-</span>
+                </div>
+
+                <button class="btn btn-secondary" id="editProfileButton">Bilgilerimi Düzenle</button>
+            </div>
+
+            <div id="editMode" class="hidden">
+                <h2 style="font-size: 1.3rem;">Bilgilerini Güncelle</h2>
+                
+                <label class="info-label">Ad Soyad</label>
+                <input type="text" id="nameInput">
+                
+                <label class="info-label">E-posta</label>
+                <input type="email" id="emailInput" placeholder="ornek@mail.com">
+                <label class="info-label">Mevcut şifre (e-posta değişikliği için)</label>
+                <input type="password" id="currentPasswordInput" autocomplete="current-password" maxlength="72" placeholder="E-postanızı değiştirecekseniz girin">
+
+                <label class="info-label">Telefon</label>
+                <input type="tel" id="phoneInput" placeholder="05XXXXXXXXX" maxlength="11">
+
+                <label class="info-label">Bölge (İlçe)</label>
+                <select id="locationSelect">
+                    <option value="">İlçe Seçin</option>
+                    <option value="Şahinbey">Şahinbey</option>
+                    <option value="Şehitkamil">Şehitkamil</option>
+                    <option value="Nizip">Nizip</option>
+                    <option value="İslahiye">İslahiye</option>
+                    <option value="Nurdağı">Nurdağı</option>
+                    <option value="Araban">Araban</option>
+                    <option value="Oğuzeli">Oğuzeli</option>
+                    <option value="Yavuzeli">Yavuzeli</option>
+                    <option value="Karkamış">Karkamış</option>
+                    <option value="Diğer">Diğer (Lütfen Yazın)</option>
+                </select>
+                <input type="text" id="digerLocationInput" class="hidden" placeholder="Lütfen bulunduğunuz bölgeyi yazın">
+
+                <label class="info-label">Adres Detayı</label>
+                <textarea id="addressInput" rows="2"></textarea>
+
+                <button class="btn btn-primary" id="saveProfileButton">Değişiklikleri Kaydet</button>
+                <button class="btn btn-secondary" id="cancelEditButton">İptal Et</button>
+            </div>
+        </div>
+
+        <div class="card" style="background: transparent; box-shadow: none; border: none; padding: 0;">
+            <h2 style="text-align: left; margin-bottom: 20px; font-size: 1.4rem;">Sahadaki İş Taleplerim</h2>
+            <div id="randevuListesi">
+                <p style="color: var(--text-muted); text-align: center; margin-top: 20px;">Bağlantı kuruluyor...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="support-wrapper">
+        <div class="support-menu" id="supportMenu">
+            <a href="https://wa.me/905340155122" target="_blank" class="support-item item-wp">
+                💬 WhatsApp Destek
+            </a>
+            <a href="mailto:mehmetferhatucer@gmail.com" class="support-item item-mail">
+                ✉️ E-Posta Gönder
+            </a>
+        </div>
+        <button class="support-btn-main" id="supportToggleButton" title="Yardım Merkezi">?</button>
+    </div>
+
+    <script>
+        function escapeHtml(value) {
+            const node = document.createElement('span');
+            node.textContent = value == null ? '' : String(value);
+            return node.innerHTML;
+        }
+        function activeUserRead() {
+            try { return JSON.parse(localStorage.getItem('aktifKullanici') || 'null'); }
+            catch (error) { return null; }
+        }
+        function authHeaders(extra = {}) {
+            return extra;
+        }
+        document.getElementById('editProfileButton').addEventListener('click', toggleEdit);
+        document.getElementById('cancelEditButton').addEventListener('click', toggleEdit);
+        document.getElementById('saveProfileButton').addEventListener('click', saveChanges);
+        document.getElementById('supportToggleButton').addEventListener('click', toggleSupport);
+        document.getElementById('locationSelect').addEventListener('change', ilceKontrol);
+        document.getElementById('phoneInput').addEventListener('input', (event) => {
+            event.currentTarget.value = event.currentTarget.value.replace(/[^0-9]/g, '');
+        });
+        document.getElementById('randevuListesi').addEventListener('submit', submitReview);
+
+        window.addEventListener('DOMContentLoaded', async function() {
+            const savedData = activeUserRead();
+            if (!savedData) {
+                window.location.replace('giris.html');
+                return;
+            }
+            try {
+                const response = await fetch('/api/oturum');
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.kullanici) {
+                    localStorage.removeItem('aktifKullanici');
+                    window.location.replace('giris.html');
+                    return;
+                }
+                const user = result.kullanici;
+                document.getElementById('displayName').innerText = user.ad_soyad || 'İsimsiz';
+                document.getElementById('displayEmail').innerText = user.eposta || 'Belirtilmedi';
+                document.getElementById('displayPhone').innerText = user.telefon || 'Belirtilmedi';
+                document.getElementById('displayLocation').innerText = user.bolge || 'Belirtilmedi';
+                document.getElementById('displayAddress').innerText = user.adres || 'Belirtilmedi';
+                document.getElementById('avatarLetter').innerText = user.ad_soyad ? user.ad_soyad[0].toLocaleUpperCase('tr-TR') : 'U';
+            } catch {
+                document.getElementById('randevuListesi').textContent = 'Profil bilgileri alınamadı. Bağlantınızı kontrol edin.';
+                return;
+            }
+            randevularimiGetir();
+        });
+
+        function toggleSupport() { document.getElementById('supportMenu').classList.toggle('open'); }
+
+        async function randevularimiGetir() {
+            const listeAlani = document.getElementById('randevuListesi');
+            try {
+                const response = await fetch('/api/musteri-randevulari', { headers: authHeaders() });
+                const randevular = await response.json().catch(() => []);
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('aktifKullanici');
+                    window.location.replace('giris.html');
+                    return;
+                }
+                if (!response.ok) throw new Error(randevular.hata || 'Randevular yüklenemedi.');
+                if (!Array.isArray(randevular) || randevular.length === 0) {
+                    listeAlani.innerHTML = `<div class="card" style="text-align:center"><p style="color:var(--text-muted)">Henüz bir randevu talebi göndermediniz.</p></div>`;
+                    return;
+                }
+                listeAlani.innerHTML = randevular.map((r) => `
+                    <div class="appointment-card">
+                        <div class="apt-title">
+                            <span>${escapeHtml(r.dukkan_adi)} <span style="font-size:.8rem;color:var(--text-muted);font-weight:500">(${escapeHtml(r.uzmanlik_alani)})</span></span>
+                            <span class="apt-status">${escapeHtml(r.durum || 'Bekliyor')}</span>
+                        </div>
+                        <div class="apt-detail">📞 İletişim: ${escapeHtml(r.dukkan_tel || 'Sistemde Yok')}</div>
+                        <div class="apt-note">📋 Arıza Notu: “${escapeHtml(r.musteri_notu)}”</div>
+                        ${r.usta_mesaji ? `<div class="apt-detail">💬 Usta mesajı: ${escapeHtml(r.usta_mesaji)}</div>` : ''}
+                        ${r.durum === 'Tamamlandı' && !r.degerlendirme_durumu ? `
+                            <form class="review-submit-form" data-appointment-id="${Number(r.id)}" style="margin-top:16px;padding-top:14px;border-top:1px solid #E5E7EB;display:grid;gap:10px">
+                                <label>Puanınız
+                                    <select name="puan" required style="display:block;padding:10px;margin-top:5px;border:1px solid #D1D5DB;border-radius:8px">
+                                        <option value="5">★★★★★ · Çok memnunum</option><option value="4">★★★★ · Memnunum</option><option value="3">★★★ · Orta</option><option value="2">★★ · Memnun kalmadım</option><option value="1">★ · Hiç memnun kalmadım</option>
+                                    </select>
+                                </label>
+                                <label>Yorumunuz
+                                    <textarea name="yorum" minlength="10" maxlength="1000" required placeholder="Hizmet deneyiminizi paylaşın (en az 10 karakter)" style="display:block;width:100%;min-height:90px;padding:10px;margin-top:5px;border:1px solid #D1D5DB;border-radius:8px"></textarea>
+                                </label>
+                                <button type="submit" style="justify-self:start;padding:10px 16px;border:0;border-radius:8px;background:#111827;color:#F59E0B;font-weight:700;cursor:pointer">Değerlendirmeyi gönder</button>
+                            </form>` : ''}
+                        ${r.degerlendirme_durumu ? `<div class="apt-detail" style="margin-top:12px">Değerlendirme durumu: ${escapeHtml(r.degerlendirme_durumu === 'Yayinda' ? 'Yayımlandı' : r.degerlendirme_durumu === 'Reddedildi' ? 'Yayımlanmadı' : 'İnceleniyor')}</div>` : ''}
+                    </div>`).join('');
+            } catch (error) {
+                listeAlani.innerHTML = `<div class="card"><p style="color:#EF4444;text-align:center">❌ ${escapeHtml(error.message || 'Randevular yüklenirken hata oluştu.')}</p></div>`;
+            }
+        }
+
+        async function submitReview(event) {
+            const form = event.target.closest('.review-submit-form');
+            if (!form) return;
+            event.preventDefault();
+            const appointmentId = Number(form.dataset.appointmentId);
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            try {
+                const response = await fetch(`/api/randevular/${appointmentId}/degerlendirme`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ puan: Number(form.elements.puan.value), yorum: form.elements.yorum.value.trim() })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.hata || 'Değerlendirme gönderilemedi.');
+                alert(result.mesaj || 'Değerlendirmeniz gönderildi.');
+                await randevularimiGetir();
+            } catch (error) {
+                alert(error.message || 'Değerlendirme gönderilemedi.');
+                button.disabled = false;
+            }
+        }
+
+        function ilceKontrol() {
+            const select = document.getElementById('locationSelect');
+            const digerInput = document.getElementById('digerLocationInput');
+            if (select.value === 'Diğer') digerInput.classList.remove('hidden');
+            else { digerInput.classList.add('hidden'); digerInput.value = ''; }
+        }
+
+        function toggleEdit() {
+            document.getElementById('viewMode').classList.toggle('hidden');
+            document.getElementById('editMode').classList.toggle('hidden');
+            document.getElementById('nameInput').value = document.getElementById('displayName').innerText;
+            document.getElementById('emailInput').value = document.getElementById('displayEmail').innerText;
+            document.getElementById('currentPasswordInput').value = '';
+            document.getElementById('phoneInput').value = document.getElementById('displayPhone').innerText !== 'Belirtilmedi' ? document.getElementById('displayPhone').innerText : '';
+            document.getElementById('addressInput').value = document.getElementById('displayAddress').innerText !== 'Belirtilmedi' ? document.getElementById('displayAddress').innerText : '';
+            const currentRegion = document.getElementById('displayLocation').innerText;
+            const regionSelect = document.getElementById('locationSelect');
+            const knownRegion = Array.from(regionSelect.options).some((option) => option.value === currentRegion);
+            regionSelect.value = knownRegion ? currentRegion : (currentRegion && currentRegion !== 'Belirtilmedi' ? 'Diğer' : '');
+            ilceKontrol();
+            if (!knownRegion && regionSelect.value === 'Diğer') document.getElementById('digerLocationInput').value = currentRegion;
+        }
+
+        async function saveChanges() {
+            const ad = document.getElementById('nameInput').value.trim();
+            const eposta = document.getElementById('emailInput').value.trim().toLowerCase();
+            const tel = document.getElementById('phoneInput').value.trim();
+            const selectVal = document.getElementById('locationSelect').value;
+            const digerVal = document.getElementById('digerLocationInput').value.trim();
+            const bolge = selectVal === 'Diğer' ? digerVal : selectVal;
+            if (ad.length < 2) return alert('Ad soyad en az 2 karakter olmalıdır.');
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(eposta)) return alert('Geçerli bir e-posta adresi giriniz.');
+            if (tel && !/^05[0-9]{9}$/.test(tel)) return alert('Geçerli bir telefon numarası giriniz (Örn: 05321234567).');
+            if (!bolge) return alert('Lütfen bir bölge seçiniz.');
+
+            const activeUser = activeUserRead();
+            if (!activeUser) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('aktifKullanici');
+                window.location.replace('giris.html');
+                return;
+            }
+            const data = {
+                ad_soyad: ad,
+                eposta,
+                mevcut_sifre: document.getElementById('currentPasswordInput').value,
+                telefon: tel,
+                bolge,
+                adres: document.getElementById('addressInput').value.trim()
+            };
+            try {
+                const response = await fetch('/api/profil-guncelle', {
+                    method: 'PUT',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json().catch(() => ({}));
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('aktifKullanici');
+                    window.location.replace('giris.html');
+                    return;
+                }
+                if (!response.ok) return alert(result.hata || 'Güncelleme başarısız.');
+                if (result.epostaDogrulamaGerekli) {
+                    localStorage.removeItem('aktifKullanici');
+                    alert(result.mesaj);
+                    window.location.replace('giris.html');
+                    return;
+                }
+                window.location.reload();
+            } catch (error) { alert('Sunucuya bağlanılamadı.'); }
+        }
+    </script>
+</body>
+</html>

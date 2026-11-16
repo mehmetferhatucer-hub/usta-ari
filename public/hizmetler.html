@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Hizmetler · Usta Arı</title>
+<style>
+:root{
+  --bg:#000;--card:#0b0b0c;--raise:#161618;
+  --line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --text:#f5f5f7;--muted:#9a9aa1;
+  --y:#ffd60a;--y-soft:rgba(255,214,10,.14);--blue:#0a84ff;--bad:#ff453a;--ok:#32d74b;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:130px}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+
+/* Üst bar */
+.nav{position:sticky;top:0;z-index:30;background:rgba(0,0,0,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.nav .wrap{height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.brand i{font-style:normal;background:var(--y);color:#000;padding:1px 8px 2px;border-radius:7px;font-size:.82em}
+.acts{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);font-size:14px;font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.y{background:var(--y);border-color:var(--y);color:#000;font-weight:600}
+.btn.y:hover{background:#ffe24d}
+.btn.lg{height:48px;font-size:15px;flex:1}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.count{background:var(--y);color:#000;border-radius:999px;font-size:12px;font-weight:700;min-width:20px;padding:0 6px;text-align:center}
+
+/* Hero */
+.hero{position:relative;text-align:center;padding:84px 0 44px}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:420px;background:radial-gradient(50% 100% at 50% 0,rgba(255,214,10,.17),transparent 72%);pointer-events:none}
+.hero .wrap{position:relative}
+h1{font-size:clamp(2.6rem,7.5vw,5.2rem);line-height:1.02;font-weight:700;letter-spacing:-.045em}
+.lead{margin-top:18px;font-size:clamp(1rem,2.2vw,1.25rem);color:var(--muted)}
+.search{position:relative;max-width:640px;margin:36px auto 0;text-align:left}
+.search svg{position:absolute;left:18px;top:19px;color:var(--muted);pointer-events:none}
+.search input{width:100%;height:56px;padding:0 54px 0 50px;background:var(--card);border:1px solid var(--line-2);border-radius:16px;font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s}
+.search input::placeholder{color:#6e6e73}
+.search input:focus{border-color:var(--y);box-shadow:0 0 0 4px var(--y-soft)}
+.search kbd{position:absolute;right:16px;top:16px;font:12px/22px var(--font);width:24px;height:24px;text-align:center;color:var(--muted);border:1px solid var(--line-2);border-radius:6px;transition:opacity .15s}
+.search input:focus~kbd{opacity:0}
+.res{position:absolute;top:64px;left:0;right:0;z-index:40;background:var(--raise);border:1px solid var(--line-2);border-radius:16px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.res[hidden]{display:none}
+.ri{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;text-align:left}
+.ri:hover,.ri[aria-selected=true]{background:rgba(255,255,255,.08)}
+.ri b{font-weight:600}
+.ri small{color:var(--muted);font-size:13px}
+.ri.none{color:var(--muted);cursor:default}
+.hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.hints button{font-size:13px;color:var(--muted);padding:6px 12px;border:1px solid var(--line);border-radius:999px;transition:color .15s,border-color .15s}
+.hints button:hover{color:var(--text);border-color:var(--line-2)}
+
+/* Kategoriler */
+.cats{position:sticky;top:56px;z-index:25;background:rgba(0,0,0,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.cats .wrap{display:flex;gap:8px;padding-block:12px;overflow-x:auto;scrollbar-width:none}
+.cats .wrap::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:14px;white-space:nowrap;transition:color .15s,border-color .15s,background .15s}
+.chip:hover{color:var(--text);border-color:var(--line-2)}
+.chip[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#000;font-weight:600}
+
+/* Liste */
+.list{padding-top:36px;padding-bottom:72px}
+.bar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h2{font-size:1.6rem;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);cursor:pointer;user-select:none}
+.sw input{appearance:none;width:38px;height:22px;margin:0;border-radius:999px;background:var(--raise);border:1px solid var(--line-2);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:var(--y);border-color:var(--y)}
+.sw input:checked::after{transform:translateX(16px);background:#000}
+select{height:36px;padding:0 12px;background:var(--card);border:1px solid var(--line-2);border-radius:10px;font-size:14px;outline:none}
+select:focus-visible{outline:2px solid var(--y)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.grid{view-transition-name:list}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(list){animation:vo .15s ease both}
+::view-transition-new(list){animation:vn .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vo{to{opacity:0}}
+@keyframes vn{from{opacity:0;transform:translateY(10px)}}
+.more{grid-column:1/-1;justify-self:center;margin-top:8px}
+#navSearch{animation:pop .2s ease}
+
+.card{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:18px;transition:border-color .2s}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .25s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),var(--y-soft),transparent 70%)}
+.card:hover{border-color:rgba(255,214,10,.45)}
+.card:hover::before{opacity:1}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.av{width:44px;height:44px;border-radius:50%;background:var(--y);color:#000;font-weight:700;font-size:18px;display:grid;place-items:center}
+.fav{position:relative;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:color .15s,background .15s}
+.fav:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.fav .star{fill:none;stroke:currentColor;stroke-width:1.3}
+.fav[aria-pressed=true]{color:var(--y)}
+.fav[aria-pressed=true] .star{fill:currentColor}
+.open{text-align:left;font-size:17px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+.open::after{content:"";position:absolute;inset:0;z-index:1}
+.open:focus-visible{outline:none}
+.card:has(.open:focus-visible){outline:2px solid var(--y);outline-offset:3px}
+.meta{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted)}
+.rate{display:inline-flex;align-items:center;gap:5px;color:var(--text);font-weight:600}
+.rate .star{fill:var(--y)}
+.sk{min-height:176px}
+.sk i{display:block;border-radius:8px;background:linear-gradient(90deg,var(--raise) 25%,#222226 40%,var(--raise) 60%);background-size:300% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-300% 0}}
+.state{grid-column:1/-1;padding:56px 24px;text-align:center;color:var(--muted);border:1px dashed var(--line-2);border-radius:18px}
+.state.err{color:var(--bad);border-color:rgba(255,69,58,.4)}
+.state .btn{margin-top:16px}
+.foot{padding-bottom:40px;color:#6e6e73;font-size:13px;text-align:center}
+
+/* Diyaloglar */
+dialog{border:0;padding:0;color:inherit;background:var(--card);max-width:100vw;max-height:100dvh}
+dialog::backdrop{background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog .in{position:relative;padding:32px 28px 28px}
+.x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;background:var(--raise);font-size:20px;line-height:1;color:var(--muted)}
+.x:hover{color:var(--text)}
+#sheet{inset:0 0 0 auto;margin:0;width:min(440px,100vw);height:100dvh;border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#sheet[open]{animation:slide .32s cubic-bezier(.2,.8,.2,1)}
+#sheet .in{min-height:100%;display:flex;flex-direction:column}
+#sBody{flex:1;padding-top:12px}
+.tag{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--y-soft);color:var(--y);font-size:13px;font-weight:600}
+.pname{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:1.9rem;font-weight:700;letter-spacing:-.035em;line-height:1.15}
+.pdesc{margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:14px;color:#d2d2d7;line-height:1.65}
+.row{display:flex;gap:10px;margin-top:28px}
+#randevu,#rlist{margin:auto;width:min(440px,92vw);border:1px solid var(--line);border-radius:22px}
+#randevu[open],#rlist[open],#rDone{animation:pop .24s cubic-bezier(.2,.8,.2,1)}
+#randevu h3,#rlist h3{font-size:1.4rem;letter-spacing:-.03em}
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.slots .chip{height:30px;font-size:13px;padding:0 12px}
+.rit{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:14px}
+.rit .tag{margin-top:6px;font-size:12px}
+#rlBody{margin-top:12px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.facts div{padding:12px;border:1px solid var(--line);border-radius:14px}
+.facts b{display:block;font-size:17px;letter-spacing:-.02em}
+.facts span{font-size:12px;color:var(--muted)}
+.rh{margin:24px 0 4px;font-size:15px}
+.rev{padding:12px 0;border-top:1px solid var(--line)}
+.rev b{font-size:13px;color:var(--muted);font-weight:600}
+.rev p{color:#d2d2d7;font-size:14px}
+.stars{display:flex;gap:4px;margin-top:16px}
+.stars button{color:var(--muted);padding:4px}
+.stars .star{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.3}
+.stars button.on,.stars:hover button{color:var(--y)}
+.stars button.on .star,.stars:hover .star{fill:currentColor}
+.stars button:hover~button{color:var(--muted)}
+.stars button:hover~button .star{fill:none}
+label.f{display:block;margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.fld{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--line-2);border-radius:12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.fld:focus{border-color:var(--y);box-shadow:0 0 0 4px var(--y-soft)}
+textarea.fld{min-height:104px;resize:vertical}
+.ctr{margin-top:6px;text-align:right;font-size:12px;color:var(--muted)}
+.ctr.low{color:var(--bad)}
+@keyframes slide{from{opacity:0;transform:translateX(28px)}}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .nav .wrap{gap:8px}
+  .acts{gap:6px}
+  .hero{padding-top:56px}
+  #sheet{inset:auto 0 0 0;width:100%;height:auto;max-height:88dvh;border:0;border-top:1px solid var(--line);border-radius:22px 22px 0 0}
+  #sheet[open]{animation-name:rise}
+  #sheet .in{min-height:0}
+  .lbl,#navSearch{display:none!important}
+  .btn{padding:0 10px;font-size:13px;white-space:nowrap}
+  #appointmentsBtn{gap:6px}
+}
+@media(max-width:380px){
+  .nav .wrap{padding-inline:12px;gap:6px}
+  .acts{gap:4px}
+  #appointmentsBtn{width:36px;padding:0;justify-content:center;font-size:0}
+  #appointmentsBtn .btn-icon{font-size:17px}
+  #favBtn{padding-inline:8px}
+  #accBtn{padding-inline:9px}
+}
+html:has(dialog[open]),body:has(dialog[open]){overflow:hidden}
+@keyframes rise{from{opacity:0;transform:translateY(32px)}}
+
+/* Bildirim */
+#toasts{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:92vw;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--raise);border:1px solid var(--line-2);border-radius:999px;font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:pop .22s ease}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--y);flex:none}
+.toast.ok::before{background:var(--ok)}
+.toast.err::before{background:var(--bad)}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#" id="home" aria-label="Usta Arı ana sayfa">Usta<i>Arı</i></a>
+  <div class="acts">
+    <button class="btn" id="navSearch" aria-label="Aramaya git" hidden>Ara</button>
+    <button class="btn" id="favBtn" aria-label="Favoriler"><span aria-hidden="true">★</span><span class="lbl">Favoriler</span> <span class="count" id="favCount">0</span></button>
+    <button class="btn" id="appointmentsBtn" type="button" aria-label="Randevularım"><span class="btn-icon" aria-hidden="true">◷</span><span class="btn-label">Randevularım</span></button>
+    <button class="btn y" id="accBtn" type="button">Hesabım</button>
+  </div>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <h1>İşini bilen usta,<br>Usta Arı’da.</h1>
+    <p class="lead">Hizmetini seç, gerçek usta profillerini incele ve randevu talebi gönder.</p>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
+      <input id="q" type="text" placeholder="Arızayı yaz, örneğin musluk patladı" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="res" aria-label="Arıza ara">
+      <kbd aria-hidden="true">/</kbd>
+      <div class="res" id="res" role="listbox" hidden></div>
+    </div>
+    <div class="hints" id="hints"></div>
+  </div></section>
+
+  <nav class="cats" aria-label="Hizmet kategorileri"><div class="wrap" id="cats"></div></nav>
+
+  <section class="wrap list">
+    <div class="bar">
+      <div><h2 id="baslik"></h2><p class="muted" id="sayi" aria-live="polite"></p></div>
+      <div class="tools">
+        <select id="ilce" aria-label="İlçe"><option value="">Tüm ilçeler</option></select>
+        <label class="sw"><input type="checkbox" id="onayli" role="switch">Sadece onaylı</label>
+        <label class="sw"><input type="checkbox" id="favOnly" role="switch">Sadece favoriler</label>
+        <select id="sort" aria-label="Sıralama">
+          <option value="varsayilan">Onaylılar önce</option>
+          <option value="puan">En yüksek puan</option>
+          <option value="isim">İsme göre (A–Z)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<footer class="wrap foot">Usta Arı · Hizmetini güvenle bul.</footer>
+
+<dialog id="sheet" aria-labelledby="sTitle"><div class="in">
+  <button class="x" data-close aria-label="Kapat">&times;</button>
+  <div id="sBody"></div>
+  <div class="row"><button class="btn lg" id="rate">Yorumları gör</button><button class="btn y lg" id="book">Randevu al</button></div>
+</div></dialog>
+
+<dialog id="randevu" aria-labelledby="rTitle"><form class="in" id="rForm" novalidate>
+  <button class="x" type="button" data-close aria-label="Kapat">&times;</button>
+  <h3 id="rTitle">Randevu talebi</h3>
+  <p class="muted" id="rSub">Tarihi ve arıza detayını yazın.</p>
+  <label class="f" for="when">Tarih ve saat</label>
+  <input class="fld" type="datetime-local" id="when">
+  <div class="slots" id="slots"></div>
+  <label class="f" for="note">Arıza notu</label>
+  <textarea class="fld" id="note" maxlength="300" placeholder="Örn. Mutfak lavabosunun altından su damlıyor."></textarea>
+  <div class="ctr" id="ctr">0 / 300, en az 10 karakter</div>
+  <div class="row"><button class="btn lg" type="button" data-close>Vazgeç</button><button class="btn y lg" id="send" type="submit">Talebi gönder</button></div>
+</form>
+<div class="in" id="rDone" hidden>
+  <h3>Talebiniz alındı</h3>
+  <p class="muted" id="rDoneTxt"></p>
+  <p style="margin-top:14px">Usta talebinizi inceleyip size dönecek. Durumu Randevular bölümünden takip edebilirsiniz.</p>
+  <div class="row"><button class="btn lg" id="toList" type="button">Randevularım</button><button class="btn y lg" type="button" data-close>Tamam</button></div>
+</div></dialog>
+
+<dialog id="rlist" aria-labelledby="rlTitle"><div class="in">
+  <button class="x" data-close aria-label="Kapat">&times;</button>
+  <h3 id="rlTitle">Randevularım</h3>
+  <div id="rlBody"></div>
+</div></dialog>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s).toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c');
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const STAR = '<svg class="star" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.2l2.1 4.4 4.8.6-3.5 3.3.9 4.8L8 12l-4.3 2.3.9-4.8L1.1 6.2l4.8-.6z" stroke-linejoin="round"/></svg>';
+const TICK = '<svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Resmi onaylı usta"><circle cx="8" cy="8" r="8" fill="#0a84ff"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Canlı katalog: üretim API'si */
+const KATEGORILER = [
+  ['Tesisatçı'], ['Elektrikçi'], ['Boyacı'], ['Marangoz'], ['Temizlik'], ['Nakliye'], ['Beyaz Eşya'], ['Kombi Bakım'], ['Camcı'], ['Çilingir'], ['Fayans Ustası'], ['Çatı Ustası'], ['Alçıpan Ustası'], ['Parkeci'], ['Demirci'], ['İlaçlama'], ['Montaj Ustası'], ['Bahçıvan'], ['Su Arıtma'], ['Bilişim & Teknik']
+];
+const ILCE = ['Şahinbey', 'Şehitkamil', 'Oğuzeli', 'Nizip', 'İslahiye', 'Karkamış', 'Nurdağı', 'Araban', 'Yavuzeli'];
+async function ustalariGetir(kat) {
+  const p = new URLSearchParams();
+  if (kat) p.set('kategori', kat);
+  if (q.value.trim()) p.set('arama', q.value.trim());
+  if ($('#ilce').value) p.set('ilce', $('#ilce').value);
+  const r = await fetch(`/api/dukkanlar${p.size ? `?${p}` : ''}`);
+  const v = await r.json().catch(() => []);
+  if (!r.ok) throw new Error(v.hata || 'Ustalar yüklenemedi.');
+  return Array.isArray(v) ? v : [];
+}
+
+/* ───────── Arama sözlüğü ───────── */
+const SOZLUK = [
+  ['Tesisatçı', 'su,musluk,boru,patladı,kaçak,tuvalet,lavabo,batarya'],
+  ['Elektrikçi', 'elektrik,şalter,sigorta,attı,kablo,priz,yandı,ampul,avize'],
+  ['Boyacı', 'boya,badana,duvar,tavan,renk,alçı,sıva,rutubet'],
+  ['Marangoz', 'dolap,kapı,menteşe,ahşap,kırıldı,masa,sandalye,mobilya'],
+  ['Temizlik', 'temizlik,ev,ofis,cam silme,hijyen'],
+  ['Nakliye', 'nakliye,evden eve,eşya taşıma,kamyonet,hamal,asansör'],
+  ['Beyaz Eşya', 'çamaşır,buzdolabı,bulaşık,fırın,makine,arızası'],
+  ['Kombi Bakım', 'kombi,petek,doğalgaz,ısıtmıyor,radyatör,sıcak su'],
+  ['Camcı', 'cam,pencere,ayna,pimapen,sineklik,kırıldı'],
+  ['Çilingir', 'çilingir,kilit,anahtar,kapıda kaldım,kasa'],
+  ['Fayans Ustası', 'fayans,seramik,kalebodur,derz,banyo yenileme'],
+  ['Çatı Ustası', 'çatı,oluk,akıtıyor,kiremit,izolasyon,yalıtım'],
+  ['Alçıpan Ustası', 'alçıpan,asma tavan,bölme,spot,led'],
+  ['Parkeci', 'parke,laminant,süpürgelik,sistre,cila,zemin'],
+  ['Demirci', 'demir,kaynak,ferforje,korkuluk,kepenk'],
+  ['İlaçlama', 'böcek,fare,haşere,ilaçlama,pire'],
+  ['Montaj Ustası', 'tv montaj,tablo,korniş,stor perde,raf'],
+  ['Bahçıvan', 'bahçe,çim,budama,peyzaj,sulama,ot'],
+  ['Su Arıtma', 'su arıtma,filtre,membran,arıtıcı'],
+  ['Bilişim & Teknik', 'format,ekran kırıldı,şarj almıyor,anakart,yazılım,telefon,bilgisayar']
+].map(([kategori, k]) => ({ kategori, k: k.split(',') }));
+
+function eslesenKategoriler(deger) {
+  const a = norm(deger.trim());
+  if (a.length < 2) return [];
+  const w = a.split(/\s+/).filter(x => x.length > 1);
+  return SOZLUK.filter(g => g.k.some(k => {
+    const n = norm(k);
+    if (n.includes(' ')) return a.includes(n) || (a.length >= 4 && n.includes(a));
+    return w.some(x => n.length < 4 ? x === n : n.startsWith(x) || x.startsWith(n));
+  })).map(g => g.kategori);
+}
+
+/* ───────── Favoriler (localStorage, kapalıysa sessizce düşer) ───────── */
+const FK = 'favoriUstalar';
+const favOku = () => { try { return JSON.parse(localStorage.getItem(FK) || '{}'); } catch { return {}; } };
+const favYaz = o => { try { localStorage.setItem(FK, JSON.stringify(o)); } catch { toast('Favoriler bu tarayıcıda kaydedilemedi.', 'err'); } };
+const favMi = id => id in favOku();
+const favSayacYaz = () => { $('#favCount').textContent = Object.keys(favOku()).length; };
+
+function favDegistir(u) {
+  const f = favOku();
+  if (u.id in f) delete f[u.id]; else f[u.id] = u;
+  favYaz(f);
+  favSayacYaz();
+  if (S.kat === FAVORILER) S.liste = Object.values(favOku());
+  ciz(false);
+}
+
+/* ───────── Durum ve çizim ───────── */
+const FAVORILER = '__fav';
+const S = { kat: null, liste: [], favOnly: false, onayli: false, ilce: '', sort: 'varsayilan', no: 0, sec: null, limit: 12 };
+const SIRALAMA = {
+  varsayilan: (a, b) => (Number(b.mavi_tik == 1) - Number(a.mavi_tik == 1)) || ((b.puan ?? -1) - (a.puan ?? -1)),
+  puan: (a, b) => (b.puan ?? -1) - (a.puan ?? -1),
+  isim: (a, b) => a.dukkan_adi.localeCompare(b.dukkan_adi, 'tr')
+};
+const grid = $('#grid');
+
+function chipleriGuncelle() {
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String((c.dataset.k || null) === S.kat)));
+}
+
+function iskeletGoster() {
+  grid.innerHTML = '<div class="card sk" aria-hidden="true"><i style="width:44px;height:44px;border-radius:50%"></i><i style="height:16px;width:70%"></i><i style="height:12px;width:45%"></i></div>'.repeat(6);
+  $('#sayi').textContent = 'Yükleniyor…';
+}
+
+async function yukle(kat, push = true) {
+  S.kat = kat;
+  S.limit = 12;
+  urlYaz(push);
+  const no = ++S.no;
+  $('#baslik').textContent = kat || 'Öne çıkan ustalar';
+  chipleriGuncelle();
+  iskeletGoster();
+  try {
+    const v = await ustalariGetir(kat);
+    if (no !== S.no) return;
+    S.liste = v;
+    ciz();
+  } catch {
+    if (no !== S.no) return;
+    S.liste = [];
+    $('#sayi').textContent = '';
+    grid.innerHTML = '<p class="state err">Ustalar yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.</p>';
+  }
+}
+
+function favorilerGoster() {
+  S.no++;
+  S.kat = FAVORILER;
+  S.liste = Object.values(favOku());
+  $('#baslik').textContent = 'Favorilerim';
+  chipleriGuncelle();
+  ciz();
+  $('#baslik').scrollIntoView({ block: 'start' });
+}
+
+const filtreAktif = () => S.favOnly || S.onayli || S.ilce;
+function ciz(vt = true) {
+  if (vt && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(cizIc);
+  else cizIc();
+}
+function cizIc() {
+  const tum = S.liste.filter(u => (!S.favOnly || favMi(u.id)) && (!S.onayli || u.mavi_tik == 1) && (!S.ilce || u.adres_ilce === S.ilce)).sort(SIRALAMA[S.sort]);
+  const liste = tum.slice(0, S.limit);
+  $('#sayi').textContent = `${tum.length} usta`;
+
+  if (!tum.length) {
+    const m = q.value.trim() ? 'Aramanızla eşleşen usta bulunamadı.' : filtreAktif() ? 'Bu filtrelerle usta bulunamadı.'
+      : S.kat === FAVORILER ? 'Henüz favori ustanız yok. Bir ustanın yıldızına dokunarak ekleyin.'
+      : `Bu bölgede henüz ${S.kat || 'usta'} yok.`;
+    grid.innerHTML = `<div class="state"><p>${esc(m)}</p>${filtreAktif() ? '<button class="btn" id="clr">Filtreleri temizle</button>' : ''}</div>`;
+    return;
+  }
+  grid.innerHTML = liste.map(u => {
+    const f = favMi(u.id);
+    const puan = Number.isFinite(Number(u.puan)) && u.puan !== null
+      ? `<span class="rate">${STAR}${Number(u.puan).toFixed(1)}</span>` : '<span>Yeni usta</span>';
+    return `<article class="card" data-id="${esc(u.id)}">
+      <div class="top"><div class="av" aria-hidden="true">${esc((u.dukkan_adi || '?').charAt(0).toLocaleUpperCase('tr-TR'))}</div>
+        <button class="fav" aria-pressed="${f}" aria-label="${esc(u.dukkan_adi)} ${f ? 'favorilerden çıkar' : 'favorilere ekle'}">${STAR}</button></div>
+      <div><button class="open">${esc(u.dukkan_adi)}${u.mavi_tik == 1 ? TICK : ''}</button>
+        <div class="muted">${esc(u.adres_ilce || 'Bilinmiyor')}${S.kat === null || S.kat === FAVORILER ? ' · ' + esc(u.uzmanlik_alani) : ''}</div></div>
+      <div class="meta">${puan}<span>İncele</span></div>
+    </article>`;
+  }).join('') + (tum.length > liste.length ? `<button class="btn more" id="more">Daha fazla göster (${tum.length - liste.length})</button>` : '');
+}
+
+grid.addEventListener('click', e => {
+  if (e.target.closest('#more')) { S.limit += 12; return ciz(false); }
+  if (e.target.closest('#clr')) return filtreSifirla();
+  const card = e.target.closest('.card[data-id]');
+  if (!card) return;
+  const u = S.liste.find(x => String(x.id) === card.dataset.id);
+  if (!u) return;
+  if (e.target.closest('.fav')) favDegistir(u); else if (e.target.closest('.open')) panelAc(u);
+});
+grid.addEventListener('pointermove', e => {
+  const c = e.target.closest('.card');
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  c.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+
+/* ───────── Arama ───────── */
+const q = $('#q'), res = $('#res');
+let aktif = -1;
+
+function aramaKapat() { res.hidden = true; q.setAttribute('aria-expanded', 'false'); aktif = -1; }
+function aramaCiz() {
+  const v = q.value;
+  aktif = -1;
+  if (norm(v.trim()).length < 2) return aramaKapat();
+  const b = eslesenKategoriler(v);
+  res.innerHTML = b.length
+    ? b.map(k => `<button class="ri" role="option" aria-selected="false" data-k="${esc(k)}"><b>${esc(k)}</b><small>için usta bul</small></button>`).join('')
+    : '<p class="ri none">Eşleşen hizmet bulunamadı. Farklı bir kelime deneyin.</p>';
+  res.hidden = false;
+  q.setAttribute('aria-expanded', 'true');
+}
+function aramaSec(kat) {
+  q.value = '';
+  aramaKapat();
+  yukle(kat);
+  document.querySelector(`.chip[data-k="${CSS.escape(kat)}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  $('#baslik').scrollIntoView({ block: 'start' });
+}
+q.addEventListener('input', debounce(() => { aramaCiz(); if (q.value.trim().length >= 2) yukle(S.kat, false); else if (!q.value.trim()) yukle(S.kat, false); }, 250));
+q.addEventListener('keydown', e => {
+  const items = [...res.querySelectorAll('.ri[data-k]')];
+  if (e.key === 'Escape') return aramaKapat();
+  if (e.key === 'Enter' && res.hidden) { e.preventDefault(); aramaKapat(); yukle(S.kat, false); $('#baslik').scrollIntoView({block:'start'}); return; }
+  if (res.hidden || !items.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    aktif = (aktif + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((el, i) => el.setAttribute('aria-selected', String(i === aktif)));
+    items[aktif].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    aramaSec((items[aktif] || items[0]).dataset.k);
+  }
+});
+res.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) aramaSec(b.dataset.k); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.search')) aramaKapat(); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) {
+    e.preventDefault(); q.focus();
+  }
+});
+
+/* ───────── Usta paneli ve randevu ───────── */
+const sheet = $('#sheet'), randevu = $('#randevu');
+
+function panelAc(u) {
+  S.sec = u;
+  const k = Number(u.id) || 0;
+  $('#sBody').innerHTML = `
+    <span class="tag">${esc(u.uzmanlik_alani || 'Usta')}</span>
+    <h2 class="pname" id="sTitle">${esc(u.dukkan_adi)}${u.mavi_tik == 1 ? TICK : ''}</h2>
+    <p class="muted">${esc(u.adres_ilce || 'Bilinmiyor')}${u.puan != null ? ` · ${Number(u.puan).toFixed(1)} puan` : ' · Yeni usta'}</p>
+    <div class="pdesc">${esc(u.aciklama || 'Açıklama girilmedi.')}</div>
+    <h3 class="rh">Müşteri yorumları</h3><div id="publicReviews" class="muted">Yorumlar yükleniyor…</div><h3 class="rh">İş örnekleri</h3><div id="publicPortfolio" class="facts">Yükleniyor…</div>
+    `;
+  sheet.showModal();
+  publicDetails(u).catch(() => { $('#publicReviews').textContent = 'Yorumlar yüklenemedi.'; $('#publicPortfolio').textContent = 'Portfolyo yüklenemedi.'; });
+}
+
+const yerelISO = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+function sayacGuncelle() {
+  const n = $('#note').value.length;
+  $('#ctr').textContent = `${n} / 300, en az 10 karakter`;
+  $('#ctr').classList.toggle('low', n > 0 && n < 10);
+}
+
+$('#book').addEventListener('click', () => {
+  if (!S.sec) return;
+  $('#rSub').textContent = `${S.sec.dukkan_adi} için tarihi ve arıza detayını yazın.`;
+  $('#note').value = '';
+  const now = new Date();
+  $('#when').min = yerelISO(now);
+  $('#when').value = yerelISO(new Date(now.getTime() + 36e5));
+  sayacGuncelle();
+  $('#rForm').hidden = false; $('#rDone').hidden = true;
+  randevu.showModal();
+  $('#note').focus();
+});
+$('#note').addEventListener('input', sayacGuncelle);
+
+$('#rForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const tarih = $('#when').value, not = $('#note').value.trim();
+  if (!tarih) return toast('Tarih ve saat seçin.', 'err');
+  if (new Date(tarih).getTime() < Date.now() - 5 * 6e4) return toast('Geçmiş bir tarih seçemezsiniz.', 'err');
+  if (not.length < 10) return toast('Arıza notu en az 10 karakter olmalı.', 'err');
+
+  const b = $('#send');
+  b.disabled = true; b.textContent = 'Gönderiliyor…';
+  try {
+    const response = await fetch('/api/randevu-al', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dukkan_id: S.sec.id, musteri_notu: not, hizmet_tarihi: new Date(tarih).toISOString() }) });
+    const result = await response.json().catch(() => ({}));
+    if (response.status === 401 || response.status === 403) { location.href = 'giris.html'; return; }
+    if (!response.ok) throw new Error(result.hata || 'Randevu talebi gönderilemedi.');
+    $('#rDoneTxt').textContent = `${S.sec.dukkan_adi}, ${tarihYaz(tarih)}`;
+    $('#rForm').hidden = true; $('#rDone').hidden = false;
+  } catch (error) {
+    toast(error.message || 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.', 'err');
+  } finally {
+    b.disabled = false; b.textContent = 'Talebi gönder';
+  }
+});
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-close]');
+  if (c) c.closest('dialog').close();
+  else if (e.target instanceof HTMLDialogElement) {
+    const bounds = e.target.getBoundingClientRect();
+    const outside = e.clientX < bounds.left || e.clientX > bounds.right || e.clientY < bounds.top || e.clientY > bounds.bottom;
+    if (outside) e.target.close();
+  }
+});
+
+/* ───────── Bildirim ───────── */
+function toast(m, t = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${t}`;
+  el.textContent = m;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 3600);
+}
+
+/* ───────── Başlangıç ───────── */
+$('#cats').innerHTML = ['<button class="chip" data-k="" aria-pressed="true">Tümü</button>']
+  .concat(KATEGORILER.map(([k]) => `<button class="chip" data-k="${esc(k)}" aria-pressed="false">${esc(k)}</button>`)).join('');
+$('#cats').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) yukle(c.dataset.k || null); });
+$('#hints').innerHTML = ['Musluk patladı', 'Kombi ısıtmıyor', 'Kapıda kaldım'].map(h => `<button type="button">${esc(h)}</button>`).join('');
+$('#hints').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { q.value = b.textContent; q.focus(); aramaCiz(); } });
+
+$('#home').addEventListener('click', e => { e.preventDefault(); q.value = ''; aramaKapat(); yukle(null); scrollTo({ top: 0 }); });
+$('#favBtn').addEventListener('click', favorilerGoster);
+/* ───────── Süzgeçler ve adres çubuğu (geri tuşu ve paylaşılabilir bağlantı) ───────── */
+const FILTRE = { favOnly: '#favOnly', onayli: '#onayli', ilce: '#ilce', sort: '#sort' };
+function filtreUygula() {
+  $('#favOnly').checked = S.favOnly; $('#onayli').checked = S.onayli; $('#ilce').value = S.ilce; $('#sort').value = S.sort;
+}
+function filtreSifirla() { S.favOnly = S.onayli = false; S.ilce = ''; S.limit = 12; filtreUygula(); urlYaz(false); ciz(); }
+$('.tools').addEventListener('change', e => {
+  const k = Object.keys(FILTRE).find(x => e.target.matches(FILTRE[x]));
+  if (!k) return;
+  S[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  S.limit = 12; urlYaz(false); if (k === 'ilce') yukle(S.kat, false); else ciz();
+});
+function urlYaz(push) {
+  const p = new URLSearchParams();
+  if (S.kat && S.kat !== FAVORILER) p.set('k', S.kat);
+  if (S.ilce) p.set('ilce', S.ilce);
+  if (S.onayli) p.set('onayli', '1');
+  if (S.favOnly) p.set('fav', '1');
+  if (S.sort !== 'varsayilan') p.set('s', S.sort);
+  const qs = p.toString(), url = location.pathname + (qs ? `?${qs}` : '');
+  if (url === location.pathname + location.search) return;
+  try { history[push ? 'pushState' : 'replaceState'](null, '', url); } catch { /* file:// altında adres çubuğu güncellenmez */ }
+}
+function urldenOku() {
+  const p = new URLSearchParams(location.search), k = p.get('k');
+  S.ilce = ILCE.includes(p.get('ilce')) ? p.get('ilce') : '';
+  S.onayli = p.get('onayli') === '1'; S.favOnly = p.get('fav') === '1';
+  S.sort = Object.hasOwn(SIRALAMA, p.get('s')) ? p.get('s') : 'varsayilan';
+  filtreUygula();
+  return KATEGORILER.some(([x]) => x === k) ? k : null;
+}
+addEventListener('popstate', () => yukle(urldenOku(), false));
+
+/* Puanlama yalnızca tamamlanmış randevudan profil sayfasında yapılır. */
+$('#rate').addEventListener('click', async () => {
+  const box = $('#publicReviews');
+  if (!box) return;
+  box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+async function publicDetails(shop) {
+  const [reviewsRes, portfolioRes] = await Promise.all([
+    fetch(`/api/dukkan/${encodeURIComponent(shop.id)}/degerlendirmeler`),
+    fetch(`/api/dukkan/${encodeURIComponent(shop.id)}/portfolyo`)
+  ]);
+  const [reviews, portfolio] = await Promise.all([reviewsRes.json().catch(() => []), portfolioRes.json().catch(() => [])]);
+  const reviewsBox = $('#publicReviews'), portfolioBox = $('#publicPortfolio');
+  reviewsBox.replaceChildren();
+  if (Array.isArray(reviews) && reviews.length) for (const r of reviews) {
+    const row = document.createElement('div'); row.className = 'rev';
+    const name = document.createElement('b'); name.textContent = `Müşteri ${r.ad_bas_harfi || ''}. · ${'★'.repeat(Number(r.puan) || 0)}`;
+    const body = document.createElement('p'); body.textContent = r.yorum || '';
+    row.append(name, body); reviewsBox.append(row);
+  } else reviewsBox.textContent = 'Henüz yayımlanmış yorum yok.';
+  portfolioBox.replaceChildren();
+  if (Array.isArray(portfolio) && portfolio.length) for (const item of portfolio) {
+    const link = document.createElement('a'); link.href = item.url; link.target = '_blank'; link.rel = 'noopener';
+    const img = document.createElement('img'); img.src = item.url; img.alt = item.aciklama || 'Usta iş örneği'; img.loading = 'lazy'; img.style.cssText = 'width:100%;height:120px;object-fit:cover;border-radius:10px';
+    link.append(img); portfolioBox.append(link);
+  } else portfolioBox.textContent = 'Henüz iş örneği eklenmemiş.';
+}
+
+/* ───────── Randevular: hızlı saatler, kayıt, liste, iptal ───────── */
+const gunSaat = (gun, saat) => { const d = new Date(); d.setDate(d.getDate() + gun); d.setHours(saat, 0, 0, 0); return d; };
+const HIZLI = [['1 saat sonra', () => new Date(Date.now() + 36e5)], ['Yarın 10:00', () => gunSaat(1, 10)], ['Cumartesi 11:00', () => gunSaat((6 - new Date().getDay() + 7) % 7 || 7, 11)]];
+$('#slots').innerHTML = HIZLI.map(([ad], i) => `<button type="button" class="chip" data-i="${i}">${ad}</button>`).join('');
+$('#slots').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) $('#when').value = yerelISO(HIZLI[b.dataset.i][1]()); });
+
+const rlist = $('#rlist');
+const tarihYaz = t => new Date(t).toLocaleString('tr-TR', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+async function rListeAc() {
+  const body = $('#rlBody'); body.textContent = 'Randevular yükleniyor…'; rlist.showModal();
+  try {
+    const response = await fetch('/api/musteri-randevulari');
+    const items = await response.json().catch(() => []);
+    if (response.status === 401 || response.status === 403) { location.href = 'giris.html'; return; }
+    if (!response.ok || !Array.isArray(items)) throw new Error(items.hata || 'Randevular alınamadı.');
+    body.replaceChildren();
+    if (!items.length) { body.textContent = 'Henüz randevu talebiniz yok.'; return; }
+    for (const item of items) {
+      const row = document.createElement('div'); row.className = 'rit';
+      const info = document.createElement('div');
+      const name = document.createElement('b'); name.textContent = item.dukkan_adi;
+      const date = document.createElement('div'); date.className = 'muted'; date.textContent = tarihYaz(item.hizmet_tarihi);
+      const note = document.createElement('div'); note.className = 'muted'; note.textContent = item.musteri_notu;
+      const status = document.createElement('span'); status.className = 'tag'; status.textContent = item.durum;
+      info.append(name, date, note, status); row.append(info); body.append(row);
+    }
+  } catch (error) { body.textContent = error.message || 'Randevular alınamadı.'; }
+}
+function kayitliKullanici() { try { return JSON.parse(localStorage.getItem('aktifKullanici') || 'null'); } catch { return null; } }
+function oturumAc() {
+  const u = kayitliKullanici();
+  if (!u) { location.href = 'giris.html'; return; }
+  if (u.rol === 'Dükkan Sahibi') { location.href = 'dukkan-yonetim.html'; return; }
+  location.href = 'profilim.html';
+}
+$('#appointmentsBtn').addEventListener('click', () => {
+  const u = kayitliKullanici();
+  if (!u) { location.href = 'giris.html'; return; }
+  if (u.rol === 'Dükkan Sahibi') { location.href = 'dukkan-yonetim.html'; return; }
+  rListeAc();
+});
+$('#accBtn').addEventListener('click', oturumAc);
+$('#toList').addEventListener('click', () => { randevu.close(); rListeAc(); });
+randevu.addEventListener('close', () => { if (!$('#rDone').hidden) sheet.close(); });
+
+/* ───────── Kaydırınca üst çubukta arama kısayolu ───────── */
+new IntersectionObserver(([e]) => { $('#navSearch').hidden = e.isIntersecting; }, { rootMargin: '-56px 0px 0px 0px' }).observe($('.search'));
+$('#navSearch').addEventListener('click', () => { scrollTo({ top: 0, behavior: 'smooth' }); q.focus({ preventScroll: true }); });
+
+ILCE.forEach(i => $('#ilce').add(new Option(i, i)));
+favSayacYaz();
+yukle(urldenOku(), false);
+</script>
+</body>
+</html>

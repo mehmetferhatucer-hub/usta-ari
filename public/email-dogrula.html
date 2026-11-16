@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="referrer" content="no-referrer">
+  <title>E-posta Doğrulama | Usta Arı</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f4f4f4; color: #1e272e; font-family: Arial, sans-serif; }
+    main { width: min(100%, 460px); padding: 36px; border-radius: 22px; background: #fff; box-shadow: 0 15px 35px rgba(0,0,0,.1); }
+    h1 { margin: 0 0 12px; font-size: 1.65rem; }
+    p { color: #59636b; line-height: 1.6; }
+    button { width: 100%; min-height: 50px; margin: 16px 0; border: 0; border-radius: 10px; background: #1e272e; color: #ffcc00; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    a { color: #38434a; font-weight: 700; }
+  </style>
+  <link rel="stylesheet" href="/brand.css">
+</head>
+<body>
+  <main>
+    <h1>E-posta adresinizi doğrulayın</h1>
+    <p id="message" role="status" aria-live="polite">Bağlantı hazır olduğunda doğrulamayı tamamlayın.</p>
+    <button id="verifyButton" type="button">E-posta adresimi doğrula</button>
+    <a href="giris.html">Giriş sayfasına dön</a>
+  </main>
+  <script>
+    const token = new URLSearchParams(window.location.search).get('token') || '';
+    const button = document.getElementById('verifyButton');
+    const message = document.getElementById('message');
+    button.addEventListener('click', async () => {
+      if (!/^[a-f0-9]{64}$/i.test(token)) { message.textContent = 'Doğrulama bağlantısı geçersiz veya süresi dolmuş.'; return; }
+      button.disabled = true;
+      message.textContent = 'E-posta adresiniz doğrulanıyor…';
+      try {
+        const response = await fetch('/api/email-dogrula', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token })
+        });
+        const result = await response.json().catch(() => ({}));
+        message.textContent = result.mesaj || result.hata || 'Doğrulama tamamlanamadı.';
+        if (response.ok) window.history.replaceState({}, document.title, window.location.pathname);
+      } catch {
+        message.textContent = 'Sunucuya bağlanılamadı. Lütfen tekrar deneyin.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

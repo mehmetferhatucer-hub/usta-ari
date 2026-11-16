@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Usta Arı | Giriş ve Üyelik</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+
+:root{--bg:#000;--card:#0b0b0c;--raise:#161618;--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);--text:#f5f5f7;--muted:#9a9aa1;--y:#ffd60a;--y-soft:rgba(255,214,10,.14);--bad:#ff453a;--ok:#32d74b;--blue:#0a84ff;--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}.sm{font-size:13px}
+.nav{padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px;letter-spacing:-.02em;text-decoration:none}
+.brand i{font-style:normal;background:var(--y);color:#000;padding:1px 8px 2px;border-radius:7px;font-size:.82em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);font-size:14px;font-weight:500;text-decoration:none;transition:background .15s,border-color .15s}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.y{background:var(--y);border-color:var(--y);color:#000;font-weight:600}
+.btn.y:hover{background:#ffe24d}
+.btn.lg{height:48px;width:100%;font-size:15px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+main{flex:1;position:relative;display:grid;place-items:start center;padding:56px 20px 48px}
+main::before{content:"";position:absolute;inset:0 0 auto;height:380px;background:radial-gradient(50% 100% at 50% 0,rgba(255,214,10,.15),transparent 72%);pointer-events:none}
+.wrap{position:relative;width:min(100%,440px)}
+h1{font-size:clamp(2rem,6vw,2.6rem);line-height:1.08;font-weight:700;letter-spacing:-.04em;text-align:center}
+.lead{margin-top:10px;text-align:center;color:var(--muted)}
+.card{margin-top:28px;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.tab{height:40px;border-radius:10px;color:var(--muted);font-weight:600;transition:background .15s,color .15s}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+#message-box{margin-top:18px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5}
+#message-box[data-state=info]{background:var(--raise);color:#c7c7cc}
+#message-box[data-state=success]{background:rgba(50,215,75,.12);color:var(--ok)}
+#message-box[data-state=error]{background:rgba(255,69,58,.12);color:var(--bad)}
+#message-box a{display:inline-block;margin-top:6px;color:var(--y);font-weight:600}
+.aktif{margin-top:18px;padding:14px;border:1px solid var(--line-2);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.aktif div{display:flex;gap:8px}
+.types{margin-top:20px}
+.types legend,label.f{font-size:13px;font-weight:600;color:var(--muted)}
+.types .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.type-btn{padding:12px;border:1px solid var(--line);border-radius:14px;text-align:left;transition:border-color .15s,background .15s}
+.type-btn b{display:block;font-size:15px}
+.type-btn span{font-size:12px;color:var(--muted)}
+.type-btn:hover{border-color:var(--line-2)}
+.type-btn.active{border-color:var(--y);background:var(--y-soft)}
+fieldset{border:0;padding:0;min-width:0}
+.row{margin-top:16px}
+label.f{display:block;margin-bottom:6px}
+.fld{width:100%;padding:13px 14px;background:var(--bg);border:1px solid var(--line-2);border-radius:12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.fld:focus{border-color:var(--y);box-shadow:0 0 0 4px var(--y-soft)}
+.fld[aria-invalid=true]{border-color:var(--bad)}
+.pw{position:relative}
+.pw .fld{padding-right:76px}
+.pw button{position:absolute;right:6px;top:6px;height:34px;padding:0 12px;border-radius:8px;font-size:13px;color:var(--muted)}
+.pw button:hover{color:var(--text);background:rgba(255,255,255,.08)}
+.err{margin-top:6px;font-size:13px;color:var(--bad)}.err:empty{display:none}
+.hint{margin-top:6px;font-size:12px;color:var(--muted)}.hint.ok{color:var(--ok)}
+.forgot-password{display:block;margin-top:10px;text-align:right;font-size:13px;color:var(--muted);text-decoration:none}
+.forgot-password:hover{color:var(--y)}
+.btn-submit{margin-top:20px}
+.verify-note,.legal-note{margin-top:14px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.legal-note a{color:var(--text)}
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:#6e6e73;font-size:13px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+#gBtn{min-height:44px;display:flex;justify-content:center}
+.btn-google{gap:10px}
+.demo{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+.demo .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.chip{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:999px;color:var(--muted);transition:color .15s,border-color .15s}
+.chip:hover{color:var(--text);border-color:var(--line-2)}
+dialog{border:1px solid var(--line);padding:0;margin:auto;width:min(420px,92vw);color:inherit;background:var(--card);border-radius:22px}
+dialog[open]{animation:pop .24s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog .in{padding:28px}
+dialog h2{font-size:1.3rem;letter-spacing:-.03em}
+dialog p{margin-top:8px;color:var(--muted)}
+.mail{margin-top:14px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;font-size:14px}
+.acts{display:grid;gap:10px;margin-top:20px}
+#toasts{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:90vw}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--raise);border:1px solid var(--line-2);border-radius:999px;font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:pop .22s ease}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+#nameRow:not([hidden]),.fade{animation:fade .25s ease}
+@media(max-width:480px){.card{padding:22px}.nav{padding:0 18px}.types .g{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+</style>
+</head><body>
+<header class="nav">
+  <a class="brand" href="/hizmetler.html" aria-label="Usta Arı hizmetler ana sayfa"><img src="/ustari-icon.svg" alt="" width="28" height="28"> Usta<i>Arı</i></a>
+  <a class="btn" href="/hizmetler.html">Hizmetlere göz at</a>
+</header>
+<main><div class="wrap" id="auth-area">
+  <h1 id="form-title">Giriş yap</h1>
+  <p class="lead">Ustanı bul ya da dükkanını yönet.</p>
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Oturum işlemi">
+      <button type="button" class="tab active" id="mode-login" role="tab" aria-selected="true" aria-controls="authForm" tabindex="0">Giriş yap</button>
+      <button type="button" class="tab" id="mode-signup" role="tab" aria-selected="false" aria-controls="authForm" tabindex="-1">Hesap oluştur</button>
+    </div>
+    <p id="message-box" data-state="info" role="status" aria-live="polite">Hesabın varsa giriş yap; yeniysen hesap oluştur. Google ile de devam edebilirsin.</p>
+    <fieldset class="types">
+      <legend>Hesap türü</legend>
+      <div class="g" role="group" aria-label="Hesap türü">
+        <button type="button" class="type-btn active" id="btn-musteri" aria-pressed="true"><b>Müşteriyim</b><span>Usta arıyorum</span></button>
+        <button type="button" class="type-btn" id="btn-usta" aria-pressed="false"><b>Dükkanım var</b><span>Ustayım, işlerimi yönetirim</span></button>
+      </div>
+    </fieldset>
+    <form id="authForm" role="tabpanel" aria-labelledby="mode-login">
+      <div class="row" id="nameRow" hidden>
+        <label class="f" for="userName">Ad soyad</label>
+        <input class="fld" type="text" id="userName" autocomplete="name" maxlength="120" placeholder="Adın Soyadın">
+      </div>
+      <div class="row">
+        <label class="f" for="userEmail">E-posta</label>
+        <input class="fld" type="email" id="userEmail" autocomplete="email" maxlength="254" placeholder="ornek@mail.com" required>
+      </div>
+      <div class="row">
+        <label class="f" for="userPassword">Şifre</label>
+        <input class="fld" type="password" id="userPassword" autocomplete="current-password" minlength="8" maxlength="72" placeholder="Şifren" required>
+        <a class="forgot-password" href="/sifremi-unuttum.html">Şifremi unuttum</a>
+      </div>
+      <button type="submit" class="btn y lg btn-submit">Giriş yap</button>
+      <p class="verify-note" id="verifyNote" hidden>E-postanı doğrulama bağlantısıyla onayla. Daha hızlı devam etmek için Google hesabını kullanabilirsin.</p>
+      <p class="legal-note" id="legalNote" hidden>Üyelik oluştururken <a href="/kullanim-kosullari.html">Kullanım Koşulları</a> uygulanır. Kişisel verilerinizin nasıl işlendiğini <a href="/kvkk-aydinlatma.html">KVKK Aydınlatma Metni</a> ve <a href="/gizlilik.html">Gizlilik Politikası</a> içinde inceleyebilirsiniz.</p>
+      <div class="divider">veya</div>
+      <div id="gBtn">
+        <div id="g_id_onload" data-client_id="498799229102-rdue5leuljhkcu6lj9r6iqlk792en8hh.apps.googleusercontent.com" data-context="signin" data-ux_mode="popup" data-callback="googleGirisIslemi" data-auto_prompt="false"></div>
+        <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_black" data-text="continue_with" data-size="large" data-logo_alignment="center" data-width="100%"></div>
+      </div>
+    </form>
+  </div>
+</div></main>
+<script>
+let seciliTip = "Müşteri";
+        let authMode = 'login';
+        const msgBox = document.getElementById('message-box');
+        const submitButton = document.querySelector('.btn-submit');
+        const params = new URLSearchParams(location.search);
+        document.getElementById('btn-musteri').addEventListener('click', () => setType('Müşteri'));
+        document.getElementById('btn-usta').addEventListener('click', () => setType('Dükkan Sahibi'));
+        document.getElementById('mode-login').addEventListener('click', () => setAuthMode('login'));
+        document.getElementById('mode-signup').addEventListener('click', () => setAuthMode('signup'));
+        document.getElementById('authForm').addEventListener('submit', sunucuyaBaglan);
+        if (params.get('rol') === 'usta' || params.get('hedef') === 'dukkan' || params.get('hedef') === 'yonetim') setType('Dükkan Sahibi');
+        if (params.get('mod') === 'kayit') setAuthMode('signup');
+        setAuthMode(authMode);
+
+        function setAuthMode(mode) {
+            authMode = mode === 'signup' ? 'signup' : 'login';
+            const signup = authMode === 'signup';
+            const name = document.getElementById('userName');
+            const nameRow = document.getElementById('nameRow');
+            name.hidden = !signup;
+            nameRow.hidden = !signup;
+            name.required = signup;
+            name.autocomplete = signup ? 'name' : 'off';
+            document.getElementById('mode-login').classList.toggle('active', !signup);
+            document.getElementById('mode-signup').classList.toggle('active', signup);
+            document.getElementById('mode-login').setAttribute('aria-selected', String(!signup));
+            document.getElementById('mode-signup').setAttribute('aria-selected', String(signup));
+            document.getElementById('verifyNote').hidden = !signup;
+            document.getElementById('legalNote').hidden = !signup;
+            document.querySelector('.forgot-password').hidden = signup;
+            document.getElementById('userPassword').autocomplete = signup ? 'new-password' : 'current-password';
+            document.getElementById('form-title').textContent = signup ? 'Hesap oluştur' : 'Giriş yap';
+            submitButton.textContent = signup ? 'Hesap oluştur' : 'Giriş yap';
+        }
+
+        function setType(tip) {
+            if (!['Müşteri', 'Dükkan Sahibi'].includes(tip)) return;
+            seciliTip = tip;
+            document.getElementById('btn-musteri').classList.toggle('active', tip === 'Müşteri');
+            document.getElementById('btn-musteri').setAttribute('aria-pressed', String(tip === 'Müşteri'));
+            document.getElementById('btn-usta').classList.toggle('active', tip === 'Dükkan Sahibi');
+            document.getElementById('btn-usta').setAttribute('aria-pressed', String(tip === 'Dükkan Sahibi'));
+        }
+
+        async function apiIste(url, options) {
+            const response = await fetch(url, options);
+            const data = await response.json().catch(() => ({}));
+            return { response, data };
+        }
+
+        function mesajGoster(metin, durum = 'info') {
+            const mailboxPath = '/dev-mailbox.html';
+            const text = String(metin || '');
+            msgBox.dataset.state = durum;
+            msgBox.replaceChildren(document.createTextNode(text.replace(mailboxPath, '').trim()));
+            if (text.includes(mailboxPath)) {
+                const link = document.createElement('a');
+                link.href = mailboxPath;
+                link.textContent = 'Test gelen kutusunu aç';
+                msgBox.append(document.createElement('br'), link);
+            }
+        }
+
+        async function seciliHesapTurunuUygula(kullanici, hedefRol) {
+            if (!kullanici || kullanici.rol === hedefRol) return kullanici;
+            const onay = window.confirm(`Bu hesap şu anda “${kullanici.rol}” türünde. “${hedefRol}” olarak değiştirmek ister misiniz? Hesap türünüz değişir; mevcut kayıtlarınız silinmez.`);
+            if (!onay) return kullanici;
+            const { response, data } = await apiIste('/api/hesap-turu-degistir', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rol: hedefRol })
+            });
+            if (!response.ok) throw new Error(data.hata || 'Hesap türü değiştirilemedi.');
+            return data.kullanici;
+        }
+
+        function oturumuKaydet(data) {
+            if (!data.kullanici?.id || !data.kullanici?.rol) {
+                throw new Error('Sunucudan geçerli oturum bilgisi alınamadı.');
+            }
+            localStorage.removeItem('token');
+            localStorage.setItem('aktifKullanici', JSON.stringify({
+                id: data.kullanici.id,
+                isim: data.kullanici.ad_soyad,
+                rol: data.kullanici.rol
+            }));
+            mesajGoster(`${data.mesaj || 'Giriş başarılı.'} Yönlendiriliyorsunuz...`, 'success');
+            window.setTimeout(() => {
+                if (data.kullanici.rol === 'Dükkan Sahibi') {
+                    window.location.href = params.get('hedef') === 'dukkan' ? 'dükkan%20ekleme.html' : 'dukkan-yonetim.html';
+                } else {
+                    window.location.href = 'hizmetler.html';
+                }
+            }, 500);
+        }
+
+        async function sunucuyaBaglan(event) {
+            event.preventDefault();
+            const ad_soyad = document.getElementById('userName').value.trim();
+            const eposta = document.getElementById('userEmail').value.trim().toLowerCase();
+            const sifre = document.getElementById('userPassword').value;
+            const body = { eposta, sifre };
+            submitButton.disabled = true;
+            submitButton.textContent = authMode === 'signup' ? 'Hesap oluşturuluyor…' : 'Giriş yapılıyor…';
+            try {
+                if (authMode === 'signup') {
+                    Object.assign(body, { ad_soyad, rol: seciliTip });
+                    const { response, data } = await apiIste('/api/kayit', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+                    });
+                    if (response.status === 409) {
+                        mesajGoster('Bu e-posta ile bir hesap zaten var. Giriş yap sekmesini seçip hesabına giriş yap.', 'info');
+                        setAuthMode('login');
+                        return;
+                    }
+                    if (!response.ok) throw new Error(data.hata || 'Hesap oluşturulamadı.');
+                    mesajGoster(data.mesaj || 'Hesap oluşturuldu. E-postandaki doğrulama bağlantısını açıp giriş yap.', 'success');
+                    return;
+                }
+                let { response, data } = await apiIste('/api/giris', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+                });
+                if (!response.ok) throw new Error(data.hata || 'Giriş yapılamadı.');
+                data.kullanici = await seciliHesapTurunuUygula(data.kullanici, seciliTip);
+                oturumuKaydet(data);
+            } catch (error) {
+                let message = error.message || 'İşlem tamamlanamadı. Bağlantını kontrol edip tekrar dene.';
+                if (authMode === 'login' && message.includes('Doğrulama bağlantısı')) message += ' Hesabın henüz doğrulanmadıysa aynı e-posta ve şifreyle “Hesap oluştur” sekmesinden yeni bağlantı isteyebilirsin.';
+                mesajGoster(message, 'error');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = authMode === 'signup' ? 'Hesap oluştur' : 'Giriş yap';
+            }
+        }
+
+        async function googleGirisIslemi(googleResponse) {
+            if (!googleResponse?.credential) {
+                mesajGoster('Google kimliği alınamadı. Lütfen tekrar deneyin.', 'error');
+                return;
+            }
+            mesajGoster('Google hesabınız doğrulanıyor…', 'info');
+            try {
+                const { response, data } = await apiIste('/api/giris-google', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ credential: googleResponse.credential, rol: seciliTip })
+                });
+                if (!response.ok) throw new Error(data.hata || 'Google girişi tamamlanamadı.');
+                data.kullanici = await seciliHesapTurunuUygula(data.kullanici, seciliTip);
+                oturumuKaydet(data);
+            } catch (error) {
+                mesajGoster(error.message || 'Google doğrulama sunucusuna bağlanılamadı.', 'error');
+            }
+        }
+</script>
+</body>
+</html>
+

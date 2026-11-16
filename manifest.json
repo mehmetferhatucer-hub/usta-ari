@@ -1,0 +1,19 @@
+{
+  "name": "Usta Arı",
+  "short_name": "Usta Arı",
+  "description": "Gaziantep ve çevresinde güvenilir usta hizmetleri.",
+  "start_url": "/hizmetler.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050506",
+  "theme_color": "#ffd60a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/ustari-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

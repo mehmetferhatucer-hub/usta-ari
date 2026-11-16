@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Yerel test gelen kutusu | Usta Arı</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #20272d; background: #f4f5f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 16px; }
+    main { width: min(720px, 100%); margin: 0 auto; }
+    header, article { background: white; border: 1px solid #e2e5e8; border-radius: 16px; padding: 22px; margin-bottom: 16px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    h1 { margin: 0 0 8px; font-size: 1.35rem; }
+    p { margin: 0; line-height: 1.55; color: #59636d; }
+    article h2 { margin: 0 0 8px; font-size: 1rem; }
+    article p { overflow-wrap: anywhere; }
+    a { display: inline-block; margin-top: 14px; color: #644900; font-weight: 700; }
+    button { border: 1px solid #d6dbe0; border-radius: 10px; background: #fff; padding: 10px 14px; color: inherit; font: inherit; cursor: pointer; }
+    button:hover { background: #fff8df; }
+    #status { margin-bottom: 14px; }
+    @media (max-width: 520px) { header { align-items: flex-start; flex-direction: column; } }
+  </style>
+  <link rel="stylesheet" href="/brand.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Yerel test gelen kutusu</h1>
+        <p>Doğrulama ve parola yenileme bağlantıları yalnızca bu geliştirme sunucusunda tutulur.</p>
+      </div>
+      <button id="clearButton" type="button">Gelen kutusunu temizle</button>
+    </header>
+    <p id="status" role="status" aria-live="polite">İletiler yükleniyor…</p>
+    <section id="messages" aria-label="Test iletileri"></section>
+  </main>
+  <script>
+    const statusElement = document.getElementById('status');
+    const messagesElement = document.getElementById('messages');
+
+    function addText(parent, tag, value) {
+      const element = document.createElement(tag);
+      element.textContent = value;
+      parent.appendChild(element);
+      return element;
+    }
+
+    async function loadMessages() {
+      statusElement.textContent = 'İletiler yükleniyor…';
+      try {
+        const response = await fetch('/api/dev-mailbox', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Yerel gelen kutusu kapalı. .env dosyasında DEV_EMAIL_CAPTURE=true ayarlayın.');
+        const data = await response.json();
+        messagesElement.replaceChildren();
+        if (!data.messages.length) {
+          statusElement.textContent = 'Henüz ileti yok. Önce parola yenileme veya kayıt doğrulama isteği gönderin.';
+          return;
+        }
+        statusElement.textContent = `${data.messages.length} ileti`;
+        for (const message of data.messages) {
+          const article = document.createElement('article');
+          addText(article, 'h2', message.subject);
+          addText(article, 'p', `Alıcı: ${message.to} · ${new Date(message.createdAt).toLocaleString('tr-TR')}`);
+          addText(article, 'p', message.text);
+          const match = message.text.match(/https?:\/\/[^\s]+/);
+          if (match) {
+            const linkText = match[0].replace(/[.,;!?)]+$/, '');
+            try {
+              const linkUrl = new URL(linkText);
+              if (linkUrl.origin === location.origin && ['/sifre-yenile.html', '/email-dogrula.html'].includes(linkUrl.pathname)) {
+                const link = document.createElement('a');
+                link.href = linkUrl.href;
+                link.textContent = linkUrl.pathname === '/sifre-yenile.html' ? 'Parola yenileme bağlantısını aç' : 'E-posta doğrulama bağlantısını aç';
+                article.appendChild(link);
+              }
+            } catch { /* Geçersiz bağlantıyı gösterme. */ }
+          }
+          messagesElement.appendChild(article);
+        }
+      } catch (error) {
+        messagesElement.replaceChildren();
+        statusElement.textContent = error.message || 'Gelen kutusu yüklenemedi.';
+      }
+    }
+
+    document.getElementById('clearButton').addEventListener('click', async () => {
+      const response = await fetch('/api/dev-mailbox', { method: 'DELETE' });
+      if (response.ok) await loadMessages();
+      else statusElement.textContent = 'Gelen kutusu temizlenemedi.';
+    });
+    loadMessages();
+  </script>
+</body>
+</html>
