@@ -17,7 +17,11 @@ const app = express();
 const publicDir = path.join(__dirname, 'public');
 const portfolioDir = path.join(__dirname, 'uploads', 'portfolio');
 const allowedRoles = new Set(['Müşteri', 'Dükkan Sahibi']);
-const sessionCookieName = 'usta_session';
+const isProduction = process.env.NODE_ENV === 'production';
+const sessionCookieName = isProduction ? '__Host-usta_session' : 'usta_session';
+const adminCookieName = isProduction ? '__Host-usta_admin' : 'usta_admin';
+const adminJwtSecret = process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET;
+const adminTotpSecret = process.env.ADMIN_TOTP_SECRET || '';
 const googleClientId = process.env.GOOGLE_CLIENT_ID
   || '498799229102-rdue5leuljhkcu6lj9r6iqlk792en8hh.apps.googleusercontent.com';
 
@@ -36,8 +40,14 @@ if (process.env.NODE_ENV === 'production') {
   if (!process.env.APP_ORIGIN) throw new Error('Üretim ortamında APP_ORIGIN tanımlanmalıdır.');
   const appOriginUrl = new URL(process.env.APP_ORIGIN);
   if (appOriginUrl.protocol !== 'https:') throw new Error('Üretim ortamında APP_ORIGIN HTTPS olmalıdır.');
+  if (appOriginUrl.pathname !== '/' || appOriginUrl.search || appOriginUrl.hash) throw new Error('APP_ORIGIN yalnızca HTTPS kök adresi olmalıdır.');
   if (process.env.DB_SSL !== 'true') throw new Error('Üretim ortamında veritabanı TLS bağlantısı için DB_SSL=true olmalıdır.');
-  if (process.env.RATE_LIMIT_REDIS_REQUIRED === 'true' && !process.env.REDIS_URL) throw new Error('Paylaşımlı hız sınırlama zorunluysa REDIS_URL tanımlanmalıdır.');
+  if (Buffer.byteLength(process.env.JWT_SECRET, 'utf8') < 64) throw new Error('Üretimde JWT_SECRET en az 64 baytlık rastgele bir sır olmalıdır.');
+  if (!process.env.ADMIN_JWT_SECRET || Buffer.byteLength(process.env.ADMIN_JWT_SECRET, 'utf8') < 64) throw new Error('Üretimde bağımsız, en az 64 baytlık ADMIN_JWT_SECRET tanımlanmalıdır.');
+  if (Buffer.byteLength(process.env.ADMIN_PASSWORD, 'utf8') < 24) throw new Error('Üretimde ADMIN_PASSWORD en az 24 bayt olmalıdır.');
+  if (!adminTotpSecret) throw new Error('Üretimde superadmin için ADMIN_TOTP_SECRET zorunludur.');
+  if (process.env.RATE_LIMIT_REDIS_REQUIRED !== 'true' || !process.env.REDIS_URL) throw new Error('Üretimde dağıtık hız sınırı için RATE_LIMIT_REDIS_REQUIRED=true ve REDIS_URL zorunludur.');
+  if (!process.env.REDIS_URL.startsWith('rediss://')) throw new Error('Üretimde Redis bağlantısı TLS kullanmalı (rediss://).');
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) throw new Error('Üretim ortamında e-posta doğrulama ve parola yenileme için RESEND_API_KEY ve EMAIL_FROM tanımlanmalıdır.');
 }
 if (process.env.DB_SSL && !['true', 'false'].includes(process.env.DB_SSL)) throw new Error('DB_SSL true veya false olmalıdır.');
@@ -45,6 +55,15 @@ if (process.env.RATE_LIMIT_REDIS_REQUIRED && !['true', 'false'].includes(process
 const connectionLimit = Number.parseInt(process.env.DB_CONNECTION_LIMIT || '10', 10);
 if (!Number.isInteger(connectionLimit) || connectionLimit < 1 || connectionLimit > 100) {
   throw new Error('DB_CONNECTION_LIMIT 1 ile 100 arasında bir sayı olmalıdır.');
+}
+const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || '0', 10);
+if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 5) {
+  throw new Error('TRUST_PROXY_HOPS 0 ile 5 arasında tam sayı olmalıdır.');
+}
+app.set('trust proxy', trustProxyHops);
+
+if (adminTotpSecret && decodeBase32Secret(adminTotpSecret).length < 20) {
+  throw new Error('ADMIN_TOTP_SECRET en az 20 baytlık Base32 sır olmalıdır.');
 }
 
 const db = mysql.createPool({
@@ -106,18 +125,74 @@ function cookieOku(req, name) {
   try { return decodeURIComponent(entry.slice(name.length + 1)); } catch { return ''; }
 }
 
+function decodeBase32Secret(secret) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const input = String(secret).replace(/[\s=-]/g, '').toUpperCase();
+  let bits = 0;
+  let value = 0;
+  const bytes = [];
+  for (const character of input) {
+    const digit = alphabet.indexOf(character);
+    if (digit < 0) throw new Error('ADMIN_TOTP_SECRET geçerli Base32 olmalıdır.');
+    value = (value << 5) | digit;
+    bits += 5;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((value >> bits) & 0xff);
+      value &= (1 << bits) - 1;
+    }
+  }
+  return Buffer.from(bytes);
+}
+
+function totpEslestirilenAdim(code, key, now = Date.now()) {
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
+  const currentStep = Math.floor(now / 30_000);
+  for (const step of [currentStep, currentStep - 1, currentStep + 1]) {
+    const counter = Buffer.alloc(8);
+    counter.writeBigUInt64BE(BigInt(step));
+    const digest = crypto.createHmac('sha1', key).update(counter).digest();
+    const offset = digest[digest.length - 1] & 0x0f;
+    const binary = (((digest[offset] & 0x7f) << 24)
+      | ((digest[offset + 1] & 0xff) << 16)
+      | ((digest[offset + 2] & 0xff) << 8)
+      | (digest[offset + 3] & 0xff)) >>> 0;
+    const expected = Buffer.from(String(binary % 1_000_000).padStart(6, '0'));
+    const supplied = Buffer.from(code);
+    if (crypto.timingSafeEqual(expected, supplied)) return step;
+  }
+  return null;
+}
+
+async function adminTotpDogrula(code) {
+  if (!adminTotpSecret) return !isProduction;
+  const step = totpEslestirilenAdim(code, decodeBase32Secret(adminTotpSecret));
+  if (step === null) return false;
+  if (!redisClient?.isOpen) return !isProduction;
+  const replayGuard = await redisClient.set(`sec:admin:totp:${step}`, '1', { EX: 120, NX: true });
+  return replayGuard === 'OK';
+}
+
 function sessionCookieAyar() {
   return { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 24 * 60 * 60 * 1000 };
 }
 
 function sessionCookieYaz(res, user) {
   res.cookie(sessionCookieName, createToken(user), sessionCookieAyar());
+  if (isProduction) res.clearCookie('usta_session', { path: '/' });
 }
 
 function sessionCookieSil(res) {
   const options = sessionCookieAyar();
   delete options.maxAge;
   res.clearCookie(sessionCookieName, options);
+  if (isProduction) res.clearCookie('usta_session', { path: '/' });
+}
+
+function adminCookieSil(res) {
+  const options = { httpOnly: true, secure: isProduction, sameSite: 'strict', path: '/' };
+  res.clearCookie(adminCookieName, options);
+  if (isProduction) res.clearCookie('usta_admin', { path: '/' });
 }
 
 const apiLimiter = rateLimit({
@@ -139,11 +214,19 @@ const authLimiter = () => rateLimit({
 });
 const adminLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20,
+  limit: 120,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { hata: 'Çok fazla yönetici isteği gönderildi. Bir süre sonra tekrar deneyin.' },
   ...rateLimitStoreOption('lim:admin:')
+});
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { hata: 'Çok fazla yönetici girişi denendi. 15 dakika sonra tekrar deneyin.' },
+  ...rateLimitStoreOption('lim:admin-login:')
 });
 const passwordResetLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -184,7 +267,10 @@ app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
   const origin = req.get('origin');
-  if (!origin) return next(); // SameSite=Lax blocks cross-site form POST cookies in modern browsers.
+  if (!origin) {
+    if (isProduction) return res.status(403).json({ hata: 'İstek kaynağı doğrulanamadı.' });
+    return next();
+  }
   let originUrl;
   try { originUrl = new URL(origin); } catch { return res.status(403).json({ hata: 'İstek kaynağı kabul edilmedi.' }); }
   const expectedOrigin = process.env.APP_ORIGIN;
@@ -193,6 +279,7 @@ app.use('/api', (req, res, next) => {
   } else if (originUrl.host !== req.get('host')) {
     return res.status(403).json({ hata: 'İstek kaynağı kabul edilmedi.' });
   }
+  if (req.get('sec-fetch-site') === 'cross-site') return res.status(403).json({ hata: 'Siteler arası istek kabul edilmedi.' });
   return next();
 });
 
@@ -253,7 +340,7 @@ async function dogrulamaEpostasiGonder(user) {
 const createToken = (user) => jwt.sign(
   { id: user.id, rol: user.rol, sv: Number(user.session_version || 0) },
   process.env.JWT_SECRET,
-  { expiresIn: '24h', issuer: 'ustaari-api', audience: 'ustaari-web' }
+  { algorithm: 'HS256', expiresIn: '24h', issuer: 'ustaari-api', audience: 'ustaari-web' }
 );
 const publicUser = (user) => ({
   id: user.id,
@@ -283,6 +370,7 @@ function yetkiKontrol(req, res, next) {
   }
   try {
     const claims = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ['HS256'],
       issuer: 'ustaari-api',
       audience: 'ustaari-web'
     });
@@ -315,12 +403,12 @@ function rolKontrol(...roles) {
 }
 
 function adminKontrol(req, res, next) {
-  const token = cookieOku(req, 'usta_admin');
+  const token = cookieOku(req, adminCookieName);
   if (!token) return res.status(401).json({ hata: 'Yönetici girişi gerekli.' });
   try {
-    req.admin = jwt.verify(token, process.env.JWT_SECRET, { issuer: 'ustaari-admin', audience: 'ustaari-admin-web' });
+    req.admin = jwt.verify(token, adminJwtSecret, { algorithms: ['HS256'], issuer: 'ustaari-admin', audience: 'ustaari-admin-web' });
     const currentPasswordVersion = crypto.createHash('sha256').update(process.env.ADMIN_PASSWORD).digest('hex');
-    if (req.admin.apv !== currentPasswordVersion) throw new Error('Admin password changed');
+    if (req.admin.scope !== 'admin' || req.admin.apv !== currentPasswordVersion) throw new Error('Admin credentials changed');
     return next();
   } catch {
     return res.status(401).json({ hata: 'Yönetici oturumu geçersiz veya süresi dolmuş.' });
@@ -357,22 +445,24 @@ app.get(/\.html$/, async (req, res, next) => {
 });
 app.use(express.static(publicDir, { extensions: ['html'], index: 'index.html' }));
 
-app.post('/api/admin/giris', (req, res) => {
+app.post('/api/admin/giris', adminLoginLimiter, async (req, res) => {
   const supplied = typeof req.body?.password === 'string' ? req.body.password : '';
   const expectedBuffer = Buffer.from(process.env.ADMIN_PASSWORD);
   const suppliedBuffer = Buffer.from(supplied);
-  const matches = suppliedBuffer.length === expectedBuffer.length && crypto.timingSafeEqual(suppliedBuffer, expectedBuffer);
-  if (!matches) return res.status(401).json({ hata: 'Yönetici parolası hatalı.' });
-  const adminToken = jwt.sign({ scope: 'admin', apv: crypto.createHash('sha256').update(process.env.ADMIN_PASSWORD).digest('hex') }, process.env.JWT_SECRET, {
-    expiresIn: '8h', issuer: 'ustaari-admin', audience: 'ustaari-admin-web'
+  const passwordMatches = suppliedBuffer.length === expectedBuffer.length && crypto.timingSafeEqual(suppliedBuffer, expectedBuffer);
+  const codeMatches = await adminTotpDogrula(typeof req.body?.code === 'string' ? req.body.code : '');
+  if (!passwordMatches || !codeMatches) return res.status(401).json({ hata: 'Yönetici parolası veya doğrulama kodu hatalı.' });
+  const adminToken = jwt.sign({ scope: 'admin', apv: crypto.createHash('sha256').update(process.env.ADMIN_PASSWORD).digest('hex') }, adminJwtSecret, {
+    algorithm: 'HS256', expiresIn: '8h', issuer: 'ustaari-admin', audience: 'ustaari-admin-web'
   });
-  res.cookie('usta_admin', adminToken, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 8 * 60 * 60 * 1000 });
+  if (isProduction) res.clearCookie('usta_admin', { path: '/' });
+  res.cookie(adminCookieName, adminToken, { httpOnly: true, secure: isProduction, sameSite: 'strict', path: '/', maxAge: 8 * 60 * 60 * 1000 });
   return res.json({ mesaj: 'Yönetici girişi başarılı.' });
 });
 
 app.post('/api/cikis', (req, res) => {
   sessionCookieSil(res);
-  res.clearCookie('usta_admin', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' });
+  adminCookieSil(res);
   return res.json({ mesaj: 'Oturum kapatıldı.' });
 });
 
@@ -419,8 +509,8 @@ app.post('/api/kayit', async (req, res) => {
   const sifre = typeof req.body?.sifre === 'string' ? req.body.sifre : '';
   const rol = req.body?.rol || 'Müşteri';
 
-  if (adSoyad.length < 2 || !isEmail(eposta) || sifre.length < 8 || Buffer.byteLength(sifre, 'utf8') > 72 || !validRole(rol)) {
-    return res.status(400).json({ hata: 'Ad soyad, geçerli e-posta ve en az 8 karakterli (en fazla 72 bayt) parola girin.' });
+  if (adSoyad.length < 2 || !isEmail(eposta) || sifre.length < 15 || Buffer.byteLength(sifre, 'utf8') > 72 || !validRole(rol)) {
+    return res.status(400).json({ hata: 'Ad soyad, geçerli e-posta ve en az 15 karakterli (en fazla 72 bayt) parola girin.' });
   }
   try {
     const [existingUsers] = await db.query('SELECT id, ad_soyad, eposta, eposta_dogrulandi FROM kullanicilar WHERE eposta = ? LIMIT 1', [eposta]);
@@ -567,8 +657,8 @@ app.post('/api/sifremi-unuttum', async (req, res) => {
 app.post('/api/sifre-sifirla', async (req, res) => {
   const rawToken = typeof req.body?.token === 'string' ? req.body.token : '';
   const newPassword = typeof req.body?.sifre === 'string' ? req.body.sifre : '';
-  if (!/^[a-f0-9]{64}$/i.test(rawToken) || newPassword.length < 8 || Buffer.byteLength(newPassword, 'utf8') > 72) {
-    return res.status(400).json({ hata: 'Geçerli bağlantı ve en az 8 karakterli, 72 baytı aşmayan parola girin.' });
+  if (!/^[a-f0-9]{64}$/i.test(rawToken) || newPassword.length < 15 || Buffer.byteLength(newPassword, 'utf8') > 72) {
+    return res.status(400).json({ hata: 'Geçerli bağlantı ve en az 15 karakterli, 72 baytı aşmayan parola girin.' });
   }
 
   const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');

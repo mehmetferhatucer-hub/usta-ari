@@ -132,6 +132,8 @@ dialog .in{padding:28px}
       <p class="muted">Sistem kontrol merkezine erişmek için yönetici parolasını gir.</p>
       <label class="f" for="adminPw">Yönetici parolası</label>
       <input class="fld" type="password" id="adminPw" autocomplete="current-password" maxlength="200">
+      <label class="f" for="adminOtp">Authenticator kodu</label>
+      <input class="fld" type="text" id="adminOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 haneli kod">
       <p class="err" id="e-adminPw" role="alert"></p>
       <button class="btn y lg" id="girisBtn" type="submit" style="margin-top:20px">Giriş yap</button>
       
@@ -200,8 +202,8 @@ async function istek(url, opt = {}) {
   return { r, d: await r.json().catch(() => ({})) };
 }
 const API = {
-  giris(password) {
-    return istek('/api/admin/giris', { method: 'POST', headers: JSON_H, body: JSON.stringify({ password }) });
+  giris(password, code) {
+    return istek('/api/admin/giris', { method: 'POST', headers: JSON_H, body: JSON.stringify({ password, code }) });
   },
   veriler() { return istek('/api/admin/veriler'); },
   sil(tip, id) { return istek(`/api/admin/sil/${tip}/${id}`, { method: 'DELETE' }); },
@@ -332,9 +334,9 @@ $('#girisForm').addEventListener('submit', async e => {
   if (!pw) { hata.textContent = 'Yönetici parolasını gir.'; $('#adminPw').setAttribute('aria-invalid', 'true'); return $('#adminPw').focus(); }
   const b = $('#girisBtn'); b.disabled = true; b.textContent = 'Giriş yapılıyor…';
   try {
-    const { r, d } = await API.giris(pw);
+    const { r, d } = await API.giris(pw, $('#adminOtp').value.trim());
     if (!r.ok) { hata.textContent = d.hata || 'Yönetici girişi başarısız.'; $('#adminPw').setAttribute('aria-invalid', 'true'); $('#adminPw').select(); return; }
-    $('#adminPw').value = '';
+    $('#adminPw').value = ''; $('#adminOtp').value = '';
     await yukle(true);
   } catch { hata.textContent = 'Sunucuya bağlanılamadı. Tekrar dene.'; }
   finally { b.disabled = false; b.textContent = 'Giriş yap'; }
